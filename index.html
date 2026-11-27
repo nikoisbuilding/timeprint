@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TIMEPRINT · Your Time, Your Life</title>
+<style>
+:root{--page:#f4f6f8;--card:#fff;--ink:#202833;--muted:#7d8793;--line:#e7ebef;--navy:#26384c}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:1500px;margin:0 auto;padding:22px 24px 50px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:12px}
+.brand{font-size:26px;font-weight:850;letter-spacing:2px}.tagline{font-size:10px;letter-spacing:1.6px;color:var(--muted)}
+.header-actions{display:flex;gap:9px}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 14px;font-weight:650}.btn.primary{background:#202a38;border-color:#202a38;color:#fff}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px rgba(30,45,60,.06);min-width:0}
+.calendar-panel{padding:20px 22px}.sidebar{padding:20px;display:block!important;visibility:visible!important;min-height:420px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.heading{font-size:23px;font-weight:760}.subheading{font-size:12px;color:var(--muted);margin-top:3px}
+.view-switch{display:flex;gap:4px;background:#f0f2f5;border-radius:11px;padding:4px}
+.view-switch button{border:0;background:transparent;color:#78818d;padding:8px 16px;border-radius:8px;font-weight:650}
+.view-switch button.active{background:#fff;color:var(--ink);box-shadow:0 1px 5px #0001}
+.date-controls{display:flex;align-items:center;gap:7px}.date-controls button{width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:19px}.date-controls input{border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+.summary{display:flex;justify-content:space-between;align-items:end;margin:14px 0 8px}.summary strong{font-size:23px}.muted{font-size:11px;color:var(--muted)}
+.progress{height:7px;background:#edf0f3;border-radius:20px;overflow:hidden}.progress>span{display:block;height:100%;background:#293c51;width:0}
+.calendar-content{margin-top:20px;min-height:420px;overflow:visible}
+/* Day view: fixed 24-hour rail, with event layer aligned to all 24 rows */
+.day-timeline{position:relative;height:1440px;margin-top:4px}
+.hour-row{height:60px;display:grid;grid-template-columns:58px minmax(0,1fr)}
+.hour-label{font-size:11px;color:#8b949e;transform:translateY(-7px);font-variant-numeric:tabular-nums}
+.hour-rule{border-top:1px solid #edf0f3}
+.event-layer{position:absolute;left:58px;right:0;top:0;height:1440px;pointer-events:none}
+.event-block{position:absolute;left:5px;right:5px;border-left:4px solid var(--event-color);background:var(--event-bg);border-radius:8px;padding:7px 9px;overflow:hidden;min-height:24px;pointer-events:auto;cursor:pointer}
+.event-block strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.event-block small{font-size:10px;color:#505b68}
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week-day{border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.week-day-head{text-align:center;padding:10px 2px;background:#fafbfc;border-bottom:1px solid var(--line)}
+.week-day-head b,.week-day-head small{display:block}.week-day-head small{font-size:10px;color:var(--muted);margin-top:3px}
+.week-day-body{min-height:430px;padding:5px;display:flex;flex-direction:column;gap:5px}
+.week-event{padding:6px 4px;border-left:3px solid var(--event-color);background:var(--event-bg);border-radius:6px;font-size:10px;overflow-wrap:anywhere;cursor:pointer}
+.week-event small{display:block;color:#58616c;margin-top:3px}
+.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.weekday-label{text-align:center;color:var(--muted);font-size:11px;padding:8px 0}
+.month-cell{border:1px solid var(--line);border-radius:9px;min-height:94px;padding:6px;min-width:0;cursor:pointer}
+.month-cell.other-month{opacity:.38}.month-cell.selected{outline:2px solid #40546b}.month-cell:hover{background:#fafbfd}
+.month-cell .day-num{font-weight:700;font-size:11px}.color-dots{display:flex;gap:3px;flex-wrap:wrap;margin:6px 0}.color-dot{width:7px;height:7px;border-radius:50%}
+.month-event-labels{font-size:9px;line-height:1.35;color:#66717c;max-height:36px;overflow:hidden}
+.year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.year-month{border:1px solid var(--line);border-radius:12px;padding:11px;cursor:pointer}.year-month:hover{background:#fafbfd}
+.year-month h4{font-size:13px;margin:0 0 9px}.year-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.year-day{height:14px;border-radius:3px;background:#f0f2f4}.year-day.has-record{background:#b9d9d1}.year-day.busy{background:#279b83}
+/* Sidebar: category legend is always visible, not hidden behind report controls */
+.sidebar-section{display:block;padding-bottom:19px;margin-bottom:19px;border-bottom:1px solid var(--line)}
+.sidebar-section:last-child{border:0;margin:0;padding:0}
+.sidebar h3{font-size:15px;margin:0 0 15px}.category-list{display:grid;gap:11px}
+.category-row{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.category-name{display:flex;align-items:center;gap:9px}.swatch{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none}
+.period-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#f0f2f5;padding:4px;border-radius:10px}
+.period-tabs button{border:0;background:transparent;color:#75808c;border-radius:7px;padding:8px 2px;font-size:11px}
+.period-tabs button.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px #0001}
+.custom-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.custom-dates label{font-size:11px;color:var(--muted)}.custom-dates input{display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:8px;padding:8px 5px;font-size:11px}
+.profile-total{font-size:30px;font-weight:780;margin-top:16px}.profile-bars{display:grid;gap:10px;margin-top:14px}
+.profile-row{font-size:11px;color:#56616d}.profile-row-head{display:flex;justify-content:space-between}
+.profile-bar{height:6px;background:#edf0f3;border-radius:10px;margin-top:5px;overflow:hidden}.profile-bar span{display:block;height:100%}
+.feedback{font-size:12px;line-height:1.8;color:#4d5864;background:#f6f7f9;padding:13px;border-radius:11px;margin-top:14px}
+.footnote{font-size:10px;line-height:1.6;color:#929ba5;margin-top:12px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(15,24,35,.55);z-index:20;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.open{display:flex}.modal{width:min(460px,100%);background:#fff;border-radius:18px;padding:22px;box-shadow:0 20px 70px #0003}
+.modal h2{font-size:18px;margin:0 0 18px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#69737e}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:white}
+.category-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.category-option{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:9px;padding:9px 8px;font-size:12px;cursor:pointer;background:#fff;user-select:none}
+.category-option:has(input:checked){border-color:#aab8c7;background:#f5f8fb}
+.category-option input{accent-color:#26384c;margin:0;width:14px;height:14px;flex:none}
+.category-option .swatch{width:10px;height:10px}
+.category-help{font-size:10px;color:var(--muted);margin-top:2px}
+@media(max-width:600px){.category-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.warning{display:none;background:#fff5e8;color:#985a23;padding:9px;border-radius:8px;font-size:11px;margin-top:10px}
+.modal-footer{display:flex;justify-content:space-between;margin-top:19px}.modal-right{display:flex;gap:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#202a38;color:white;padding:10px 15px;border-radius:9px;opacity:0;z-index:30;transition:opacity .2s}.toast.show{opacity:1}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.sidebar{position:static;min-height:0}}
+@media(max-width:600px){.app{padding:14px 9px}.calendar-panel,.sidebar{padding:13px}.brand{font-size:21px}.view-switch button{padding:8px 12px}.week-grid{gap:3px}.week-day-body{min-height:300px;padding:3px}.week-event{font-size:9px;padding:4px 2px}.month-cell{min-height:68px;padding:4px}.month-event-labels{font-size:8px}.year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.date-controls input{width:135px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f4f6f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TIMEPRINT">
+
+</head>
+<body>
+<div class="app">
+<header class="header"><div><div class="brand">TIMEPRINT</div><div class="tagline">YOUR TIME, YOUR LIFE.</div></div><div class="header-actions"><button class="btn" id="todayBtn">今天</button><button class="btn primary" id="addBtn">＋ 添加记录</button></div></header>
+<div class="layout">
+<main class="panel calendar-panel">
+ <div class="toolbar"><div><div class="heading" id="viewHeading">日视图</div><div class="subheading" id="viewSubheading">24小时纵向时间轴</div></div>
+ <div class="view-switch" id="viewSwitch"><button type="button" data-view="day" class="active">日</button><button type="button" data-view="week">周</button><button type="button" data-view="month">月</button><button type="button" data-view="year">年</button></div></div>
+ <div class="toolbar"><div class="date-controls"><button type="button" id="prevBtn">‹</button><input type="date" id="datePicker"><button type="button" id="nextBtn">›</button></div><span class="muted" id="viewHint">完整24小时</span></div>
+ <div class="summary"><div><span class="muted">当前视图已记录</span><br><strong id="viewTotal">0小时</strong></div><span class="muted" id="viewPercent"></span></div><div class="progress"><span id="viewProgress"></span></div>
+ <div class="calendar-content" id="calendarContent"></div>
+</main>
+<aside class="panel sidebar" id="sidebar">
+ <section class="sidebar-section"><h3>时间分类 · 当前日期</h3><div class="category-list" id="categoryList"></div></section>
+ <section class="sidebar-section"><h3>时间画像</h3>
+  <div class="period-tabs" id="periodTabs"><button type="button" class="active" data-days="3">3天</button><button type="button" data-days="7">7天</button><button type="button" data-days="30">1个月</button><button type="button" data-days="180">半年</button></div>
+  <div class="custom-dates"><label>开始日期<input type="date" id="customStart"></label><label>结束日期<input type="date" id="customEnd"></label></div>
+  <div class="profile-total" id="profileTotal">0h</div><div class="muted" id="profileRange">周期记录总时长</div><div class="profile-bars" id="profileBars"></div><div class="feedback" id="feedback">开始记录时间，这里会逐渐形成你的时间画像。</div>
+  <div class="footnote">分类统计按标签分别计入，同一活动可同时计入多个分类，因此分类时长之和可能大于实际记录总时长。反馈仅基于已记录的数据。</div>
+ </section>
+</aside>
+</div></div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal"><h2 id="modalHeading">添加时间记录</h2><div class="form-grid">
+<div class="field full"><label for="activityName">活动名称</label><input id="activityName" maxlength="60" placeholder="例如：英语学习、客户会议"></div>
+<div class="field full"><label>分类（可多选）</label><div id="categoryOptions" class="category-options"></div><div class="category-help">同一段时间可以属于多个分类，例如「通勤 + 学习」。</div></div><div class="field"><label for="activityDate">日期</label><input type="date" id="activityDate"></div>
+<div class="field"><label for="activityStart">开始时间</label><input type="time" id="activityStart" value="09:00"></div><div class="field"><label for="activityEnd">结束时间</label><input type="time" id="activityEnd" value="10:00"></div>
+</div><div class="warning" id="overlapWarning">这段时间与已有记录重叠，请检查时间。</div><div class="modal-footer"><button class="btn" id="deleteBtn" style="display:none;color:#b34b4b">删除</button><div class="modal-right"><button class="btn" id="cancelBtn">取消</button><button class="btn primary" id="saveBtn">保存记录</button></div></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+const CATEGORIES=[["工作","#279b83"],["学习","#8b73b5"],["运动","#d66c67"],["生活","#d99a43"],["娱乐","#4e83c4"],["社交","#c16d9b"],["睡眠","#66758f"],["通勤","#7c9299"],["垃圾时间","#f0c343"]];
+const STORAGE_KEY="timeprint_records_v1";
+const $=id=>document.getElementById(id);
+const colorOf=name=>(CATEGORIES.find(c=>c[0]===name)||[])[1]||"#87929e";
+function categoriesOf(record){
+  const value=Array.isArray(record.categories)?record.categories:(record.category?[record.category]:[]);
+  return [...new Set(value.filter(name=>CATEGORIES.some(c=>c[0]===name)))];
+}
+function categoryStyle(record){
+  const colors=categoriesOf(record).map(colorOf);
+  if(!colors.length) return {primary:"#87929e",background:"#87929e25",stripe:"#87929e"};
+  const stripe=colors.length===1?colors[0]:`linear-gradient(to bottom,${colors.map((c,i)=>`${c} ${i/colors.length*100}% ${(i+1)/colors.length*100}%`).join(",")})`;
+  const background=colors.length===1?colors[0]+"25":"linear-gradient(120deg,"+colors.map(c=>c+"22").join(",")+")";
+  return {primary:colors[0],background,stripe};
+}
+const toISO=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fromISO=s=>{const p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2]);};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const minutes=t=>{const p=t.split(":").map(Number);return p[0]*60+p[1];};
+const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1);
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let records=[];
+try{const raw=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");if(Array.isArray(raw))records=raw;}catch(err){records=[];}
+let selectedDate=toISO(new Date()),currentView="day",activePeriod=3,useCustom=false,editingId=null;
+
+function saveData(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(records));}catch(err){showToast("浏览器存储空间不足，记录未能保存");}}
+function showToast(message){$("toast").textContent=message;$("toast").classList.add("show");window.setTimeout(()=>$("toast").classList.remove("show"),1900);}
+function startOfWeek(d){const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
+function getVisibleDates(){const d=fromISO(selectedDate);let start,end;if(currentView==="week"){start=startOfWeek(d);end=addDays(start,6);}else if(currentView==="month"){start=new Date(d.getFullYear(),d.getMonth(),1);end=new Date(d.getFullYear(),d.getMonth()+1,0);}else if(currentView==="year"){start=new Date(d.getFullYear(),0,1);end=new Date(d.getFullYear(),11,31);}else{start=d;end=d;}const out=[];for(let x=new Date(start);x<=end;x=addDays(x,1)){const key=toISO(x);out.push({date:key,records:records.filter(r=>r.date===key)});}return out;}
+function updateHeader(){const d=fromISO(selectedDate),week=["日","一","二","三","四","五","六"];$("datePicker").value=selectedDate;$("viewHeading").textContent=currentView==="day"?`${d.getMonth()+1}月${d.getDate()}日`:currentView==="week"?"一周时间分布":currentView==="month"?`${d.getFullYear()}年${d.getMonth()+1}月`:`${d.getFullYear()}年`;$("viewSubheading").textContent=currentView==="day"?`星期${week[d.getDay()]} · ${d.getFullYear()}`:currentView==="week"?`${toISO(startOfWeek(d))} — ${toISO(addDays(startOfWeek(d),6))}`:"点击日期或月份查看详情";$("viewHint").textContent=({day:"00:00 – 24:00",week:"7天并排展示",month:"彩色活动日历",year:"点击月份进入月视图"})[currentView];document.querySelectorAll("#viewSwitch button").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView));}
+function render(){updateHeader();const visible=getVisibleDates();const total=visible.reduce((s,x)=>s+x.records.reduce((a,r)=>a+minutes(r.end)-minutes(r.start),0),0)/60;const capacity=currentView==="day"?24:currentView==="week"?168:currentView==="month"?fromISO(selectedDate).getDate()*24:365*24;$("viewTotal").textContent=fmt(total)+"小时";$("viewPercent").textContent=`已记录 ${(total/capacity*100).toFixed(1)}%`;$("viewProgress").style.width=Math.min(100,total/capacity*100)+"%";if(currentView==="day")renderDay();else if(currentView==="week")renderWeek();else if(currentView==="month")renderMonth();else renderYear();renderCategorySummary();renderProfile();}
+function renderDay(){let rows="";for(let h=0;h<24;h++)rows+=`<div class="hour-row"><div class="hour-label">${String(h).padStart(2,"0")}:00</div><div class="hour-rule"></div></div>`;const dayRecords=records.filter(r=>r.date===selectedDate).sort((a,b)=>a.start.localeCompare(b.start));let events=dayRecords.map(r=>{const top=minutes(r.start),duration=minutes(r.end)-top,cs=categoriesOf(r),st=categoryStyle(r);return `<div class="event-block" data-record-id="${escapeHTML(r.id)}" style="top:${top}px;height:${Math.max(24,duration-3)}px;--event-color:${st.primary};--event-bg:${st.background};border-image:linear-gradient(to bottom,${cs.map(colorOf).join(",")||"#87929e"}) 1"><strong>${escapeHTML(r.title)}</strong><small>${r.start}–${r.end} · ${cs.map(escapeHTML).join(" + ")}</small></div>`;}).join("");$("calendarContent").innerHTML=`<div class="day-timeline">${rows}<div class="event-layer">${events}</div></div>`;}
+function renderWeek(){const start=startOfWeek(fromISO(selectedDate));let html="";for(let i=0;i<7;i++){const d=addDays(start,i),key=toISO(d),items=records.filter(r=>r.date===key).sort((a,b)=>a.start.localeCompare(b.start));const content=items.length?items.map(r=>{const st=categoryStyle(r);return `<div class="week-event" data-record-id="${escapeHTML(r.id)}" style="--event-color:${st.primary};--event-bg:${st.background}">${escapeHTML(r.title)}<small>${r.start}–${r.end} · ${categoriesOf(r).map(escapeHTML).join(" + ")}</small></div>`;}).join(""):'<span class="muted">暂无记录</span>';html+=`<div class="week-day"><div class="week-day-head"><b>${["一","二","三","四","五","六","日"][i]}</b><small>${d.getMonth()+1}/${d.getDate()}</small></div><div class="week-day-body">${content}</div></div>`;}$("calendarContent").innerHTML=`<div class="week-grid">${html}</div>`;}
+function renderMonth(){const d=fromISO(selectedDate),first=new Date(d.getFullYear(),d.getMonth(),1),offset=(first.getDay()+6)%7,start=addDays(first,-offset);let html=["一","二","三","四","五","六","日"].map(x=>`<div class="weekday-label">${x}</div>`).join("");for(let i=0;i<42;i++){const x=addDays(start,i),key=toISO(x),items=records.filter(r=>r.date===key),dots=[...new Set(items.flatMap(r=>categoriesOf(r).map(colorOf)))].slice(0,9);html+=`<div class="month-cell ${x.getMonth()!==d.getMonth()?"other-month":""} ${key===selectedDate?"selected":""}" data-date="${key}"><div class="day-num">${x.getDate()}</div><div class="color-dots">${dots.map(c=>`<i class="color-dot" style="background:${c}"></i>`).join("")}</div><div class="month-event-labels">${items.slice(0,3).map(r=>escapeHTML(r.title)).join("<br>")}</div></div>`;}$("calendarContent").innerHTML=`<div class="month-grid">${html}</div>`;}
+function renderYear(){const year=fromISO(selectedDate).getFullYear();let html="";for(let m=0;m<12;m++){const daysInMonth=new Date(year,m+1,0).getDate(),offset=(new Date(year,m,1).getDay()+6)%7;let days="";for(let i=0;i<offset;i++)days+='<i class="year-day"></i>';for(let day=1;day<=daysInMonth;day++){const key=toISO(new Date(year,m,day)),hrs=records.filter(r=>r.date===key).reduce((s,r)=>s+minutes(r.end)-minutes(r.start),0);days+=`<i class="year-day ${hrs>0?"has-record":""} ${hrs>=360?"busy":""}"></i>`;}html+=`<div class="year-month" data-month="${m}"><h4>${m+1}月</h4><div class="year-days">${days}</div></div>`;}$("calendarContent").innerHTML=`<div class="year-grid">${html}</div>`;}
+function renderCategorySummary(){const day=records.filter(r=>r.date===selectedDate),totals={};day.forEach(r=>{const h=(minutes(r.end)-minutes(r.start))/60;categoriesOf(r).forEach(name=>totals[name]=(totals[name]||0)+h);});$("categoryList").innerHTML=CATEGORIES.map(c=>`<div class="category-row"><span class="category-name"><i class="swatch" style="background:${c[1]}"></i>${c[0]}</span><b>${fmt(totals[c[0]]||0)}h</b></div>`).join("");}
+function renderProfile(){let start,end;if(useCustom){start=fromISO($("customStart").value||selectedDate);end=fromISO($("customEnd").value||selectedDate);}else{end=fromISO(selectedDate);start=addDays(end,-activePeriod+1);}if(start>end){$("profileTotal").textContent="—";$("profileRange").textContent="日期范围无效";$("profileBars").innerHTML="";$("feedback").textContent="开始日期不能晚于结束日期。";return;}const items=records.filter(r=>fromISO(r.date)>=start&&fromISO(r.date)<=end),totals={};let total=0;items.forEach(r=>{const h=(minutes(r.end)-minutes(r.start))/60;total+=h;categoriesOf(r).forEach(name=>totals[name]=(totals[name]||0)+h);});$("profileTotal").textContent=fmt(total)+"h";$("profileRange").textContent=`${toISO(start)} 至 ${toISO(end)} · ${items.length}条记录`;$("profileBars").innerHTML=Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([name,h])=>`<div class="profile-row"><div class="profile-row-head"><span>${name}</span><b>${fmt(h)}h · ${(h/total*100).toFixed(0)}%</b></div><div class="profile-bar"><span style="width:${h/total*100}%;background:${colorOf(name)}"></span></div></div>`).join("");if(!items.length){$("feedback").textContent="开始记录时间，这里会逐渐形成你的时间画像。";return;}const top=Object.entries(totals).sort((a,b)=>b[1]-a[1])[0],days=Math.max(1,Math.round((end-start)/86400000)+1),study=totals["学习"]||0,trash=totals["垃圾时间"]||0,work=totals["工作"]||0;let text=`这段时间你记录了 <b>${fmt(total)}小时</b>，平均每天约 <b>${fmt(total/days)}小时</b>。投入最多的是 <b>${top[0]}</b>，占已记录时间 ${(top[1]/total*100).toFixed(0)}%。`;if(trash/total>.15)text+=` 垃圾时间占已记录时长的 <b>${(trash/total*100).toFixed(0)}%</b>。可以观察它通常发生在什么情境，不必急着自责。`;if(study)text+=` 按当前学习节奏推算，一年约投入 <b>${fmt(study/days*365)}小时</b>学习。`;if(work/total>.45)text+=" 工作投入占比较高，可以留意休息、健康和关系是否被挤压。";text+="<br><br><b>留给你的问题：</b>你投入最多时间的事情，真的是你最希望长期变好的事情吗？";$("feedback").innerHTML=text;}
+function renderCategoryOptions(selected){const chosen=new Set(selected);$("categoryOptions").innerHTML=CATEGORIES.map(([name,color])=>`<label class="category-option"><input type="checkbox" value="${name}" ${chosen.has(name)?"checked":""}><i class="swatch" style="background:${color}"></i><span>${name}</span></label>`).join("");}
+function selectedCategories(){return [...$("categoryOptions").querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);}
+function openModal(id){editingId=id||null;const r=id?records.find(x=>String(x.id)===String(id)):null;$("modalHeading").textContent=r?"编辑时间记录":"添加时间记录";$("activityName").value=r?r.title:"";$("activityDate").value=r?r.date:selectedDate;$("activityStart").value=r?r.start:"09:00";$("activityEnd").value=r?r.end:"10:00";renderCategoryOptions(r?categoriesOf(r):["工作"]);$("deleteBtn").style.display=r?"inline-block":"none";$("overlapWarning").style.display="none";$("modalBackdrop").classList.add("open");$("activityName").focus();}
+function closeModal(){$("modalBackdrop").classList.remove("open");}
+function saveRecord(){const title=$("activityName").value.trim(),date=$("activityDate").value,start=$("activityStart").value,end=$("activityEnd").value,categories=selectedCategories();if(!title||!date||!start||!end){showToast("请填写完整信息");return;}if(!categories.length){showToast("请至少选择一个分类");return;}if(minutes(end)<=minutes(start)){showToast("结束时间必须晚于开始时间");return;}const conflict=records.some(r=>String(r.id)!==String(editingId)&&r.date===date&&minutes(start)<minutes(r.end)&&minutes(end)>minutes(r.start));if(conflict){$("overlapWarning").style.display="block";return;}const item={id:editingId||String(Date.now()),title,date,start,end,categories};if(editingId)records=records.map(r=>String(r.id)===String(editingId)?item:r);else records.push(item);saveData();selectedDate=date;closeModal();render();showToast("时间记录已保存");}
+function changeDate(direction){const d=fromISO(selectedDate);if(currentView==="day")d.setDate(d.getDate()+direction);else if(currentView==="week")d.setDate(d.getDate()+7*direction);else if(currentView==="month")d.setMonth(d.getMonth()+direction);else d.setFullYear(d.getFullYear()+direction);selectedDate=toISO(d);render();}
+
+/* All controls are wired once after the document exists. */
+$("viewSwitch").addEventListener("click",e=>{const b=e.target.closest("button[data-view]");if(!b)return;currentView=b.dataset.view;render();});
+$("prevBtn").addEventListener("click",()=>changeDate(-1));$("nextBtn").addEventListener("click",()=>changeDate(1));
+$("datePicker").addEventListener("change",e=>{if(e.target.value){selectedDate=e.target.value;render();}});
+$("todayBtn").addEventListener("click",()=>{selectedDate=toISO(new Date());render();});
+$("addBtn").addEventListener("click",()=>openModal(null));
+$("calendarContent").addEventListener("click",e=>{const event=e.target.closest("[data-record-id]");if(event){openModal(event.dataset.recordId);return;}const cell=e.target.closest("[data-date]");if(cell){selectedDate=cell.dataset.date;currentView="day";render();return;}const month=e.target.closest("[data-month]");if(month){const d=fromISO(selectedDate);d.setMonth(Number(month.dataset.month));selectedDate=toISO(d);currentView="month";render();}});
+$("periodTabs").addEventListener("click",e=>{const b=e.target.closest("button[data-days]");if(!b)return;activePeriod=Number(b.dataset.days);useCustom=false;$("customStart").value="";$("customEnd").value="";$("periodTabs").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));renderProfile();});
+["customStart","customEnd"].forEach(id=>$(id).addEventListener("change",()=>{useCustom=true;$("periodTabs").querySelectorAll("button").forEach(x=>x.classList.remove("active"));renderProfile();}));
+$("saveBtn").addEventListener("click",saveRecord);$("cancelBtn").addEventListener("click",closeModal);
+$("deleteBtn").addEventListener("click",()=>{if(editingId!==null&&window.confirm("确定删除这条记录吗？")){records=records.filter(r=>String(r.id)!==String(editingId));saveData();closeModal();render();showToast("记录已删除");}});
+$("modalBackdrop").addEventListener("click",e=>{if(e.target===$("modalBackdrop"))closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&$("modalBackdrop").classList.contains("open"))saveRecord();});
+render();
+})();
+</script></body></html>
