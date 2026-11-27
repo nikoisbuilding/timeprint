@@ -81,6 +81,26 @@ button,input,select{font:inherit}button{cursor:pointer}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#202a38;color:white;padding:10px 15px;border-radius:9px;opacity:0;z-index:30;transition:opacity .2s}.toast.show{opacity:1}
 @media(max-width:980px){.layout{grid-template-columns:1fr}.sidebar{position:static;min-height:0}}
 @media(max-width:600px){.app{padding:14px 9px}.calendar-panel,.sidebar{padding:13px}.brand{font-size:21px}.view-switch button{padding:8px 12px}.week-grid{gap:3px}.week-day-body{min-height:300px;padding:3px}.week-event{font-size:9px;padding:4px 2px}.month-cell{min-height:68px;padding:4px}.month-event-labels{font-size:8px}.year-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.date-controls input{width:135px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+
+.analytics-block{margin-top:15px;padding-top:14px;border-top:1px solid var(--line)}
+.analytics-title{font-size:13px;font-weight:750;margin:0 0 10px}
+.analytics-note{font-size:10px;color:var(--muted);line-height:1.6;margin-top:7px}
+.trend-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:110px;padding:6px 2px 0}
+.trend-col{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px;min-width:0}
+.trend-value,.trend-day{font-size:9px;color:#77818c;white-space:nowrap}
+.trend-track{height:72px;width:100%;display:flex;align-items:end;background:#f1f3f5;border-radius:5px;overflow:hidden}
+.trend-fill{width:100%;background:#527b83;border-radius:5px 5px 0 0;min-height:2px}
+.insight-list{display:grid;gap:7px}
+.insight-item{font-size:11px;line-height:1.65;padding:9px 10px;border-radius:9px;background:#f7f8fa;color:#4d5864}
+.insight-item b{color:#273647}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.metric-card{background:#f7f8fa;border-radius:9px;padding:9px}
+.metric-card strong{display:block;font-size:17px;margin-top:2px}
+.metric-card span{font-size:10px;color:#77818c}
+.change-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;padding:6px 0;border-bottom:1px solid #eef0f2}
+.change-row:last-child{border:0}
+.change-up{color:#23856f}.change-down{color:#b56a45}.change-flat{color:#77818c}
+
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -109,6 +129,11 @@ button,input,select{font:inherit}button{cursor:pointer}
   <div class="period-tabs" id="periodTabs"><button type="button" class="active" data-days="3">3天</button><button type="button" data-days="7">7天</button><button type="button" data-days="30">1个月</button><button type="button" data-days="180">半年</button></div>
   <div class="custom-dates"><label>开始日期<input type="date" id="customStart"></label><label>结束日期<input type="date" id="customEnd"></label></div>
   <div class="profile-total" id="profileTotal">0h</div><div class="muted" id="profileRange">周期记录总时长</div><div class="profile-bars" id="profileBars"></div><div class="feedback" id="feedback">开始记录时间，这里会逐渐形成你的时间画像。</div>
+  <div class="analytics-block"><h4 class="analytics-title">使用时间趋势</h4><div class="trend-chart" id="trendChart"></div><div class="analytics-note" id="trendNote">按天查看记录时长。</div></div>
+  <div class="analytics-block"><h4 class="analytics-title">行为反馈</h4><div class="insight-list" id="behaviorInsights"><div class="insight-item">记录积累后，这里会呈现你的行为特点。</div></div></div>
+  <div class="analytics-block"><h4 class="analytics-title">深度分析</h4><div class="metric-grid" id="deepMetrics"></div><div class="analytics-note" id="deepNote">分析记录时长、活跃天数和常见活动时段。</div></div>
+  <div class="analytics-block"><h4 class="analytics-title">习惯变化</h4><div id="habitChanges"><div class="insight-item">持续记录后，可以比较周期前后变化。</div></div></div>
+
   <div class="footnote">分类统计按标签分别计入，同一活动可同时计入多个分类，因此分类时长之和可能大于实际记录总时长。反馈仅基于已记录的数据。</div>
  </section>
 </aside>
@@ -158,7 +183,64 @@ function renderWeek(){const start=startOfWeek(fromISO(selectedDate));let html=""
 function renderMonth(){const d=fromISO(selectedDate),first=new Date(d.getFullYear(),d.getMonth(),1),offset=(first.getDay()+6)%7,start=addDays(first,-offset);let html=["一","二","三","四","五","六","日"].map(x=>`<div class="weekday-label">${x}</div>`).join("");for(let i=0;i<42;i++){const x=addDays(start,i),key=toISO(x),items=records.filter(r=>r.date===key),dots=[...new Set(items.flatMap(r=>categoriesOf(r).map(colorOf)))].slice(0,9);html+=`<div class="month-cell ${x.getMonth()!==d.getMonth()?"other-month":""} ${key===selectedDate?"selected":""}" data-date="${key}"><div class="day-num">${x.getDate()}</div><div class="color-dots">${dots.map(c=>`<i class="color-dot" style="background:${c}"></i>`).join("")}</div><div class="month-event-labels">${items.slice(0,3).map(r=>escapeHTML(r.title)).join("<br>")}</div></div>`;}$("calendarContent").innerHTML=`<div class="month-grid">${html}</div>`;}
 function renderYear(){const year=fromISO(selectedDate).getFullYear();let html="";for(let m=0;m<12;m++){const daysInMonth=new Date(year,m+1,0).getDate(),offset=(new Date(year,m,1).getDay()+6)%7;let days="";for(let i=0;i<offset;i++)days+='<i class="year-day"></i>';for(let day=1;day<=daysInMonth;day++){const key=toISO(new Date(year,m,day)),hrs=records.filter(r=>r.date===key).reduce((s,r)=>s+minutes(r.end)-minutes(r.start),0);days+=`<i class="year-day ${hrs>0?"has-record":""} ${hrs>=360?"busy":""}"></i>`;}html+=`<div class="year-month" data-month="${m}"><h4>${m+1}月</h4><div class="year-days">${days}</div></div>`;}$("calendarContent").innerHTML=`<div class="year-grid">${html}</div>`;}
 function renderCategorySummary(){const day=records.filter(r=>r.date===selectedDate),totals={};day.forEach(r=>{const h=(minutes(r.end)-minutes(r.start))/60;categoriesOf(r).forEach(name=>totals[name]=(totals[name]||0)+h);});$("categoryList").innerHTML=CATEGORIES.map(c=>`<div class="category-row"><span class="category-name"><i class="swatch" style="background:${c[1]}"></i>${c[0]}</span><b>${fmt(totals[c[0]]||0)}h</b></div>`).join("");}
-function renderProfile(){let start,end;if(useCustom){start=fromISO($("customStart").value||selectedDate);end=fromISO($("customEnd").value||selectedDate);}else{end=fromISO(selectedDate);start=addDays(end,-activePeriod+1);}if(start>end){$("profileTotal").textContent="—";$("profileRange").textContent="日期范围无效";$("profileBars").innerHTML="";$("feedback").textContent="开始日期不能晚于结束日期。";return;}const items=records.filter(r=>fromISO(r.date)>=start&&fromISO(r.date)<=end),totals={};let total=0;items.forEach(r=>{const h=(minutes(r.end)-minutes(r.start))/60;total+=h;categoriesOf(r).forEach(name=>totals[name]=(totals[name]||0)+h);});$("profileTotal").textContent=fmt(total)+"h";$("profileRange").textContent=`${toISO(start)} 至 ${toISO(end)} · ${items.length}条记录`;$("profileBars").innerHTML=Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([name,h])=>`<div class="profile-row"><div class="profile-row-head"><span>${name}</span><b>${fmt(h)}h · ${(h/total*100).toFixed(0)}%</b></div><div class="profile-bar"><span style="width:${h/total*100}%;background:${colorOf(name)}"></span></div></div>`).join("");if(!items.length){$("feedback").textContent="开始记录时间，这里会逐渐形成你的时间画像。";return;}const top=Object.entries(totals).sort((a,b)=>b[1]-a[1])[0],days=Math.max(1,Math.round((end-start)/86400000)+1),study=totals["学习"]||0,trash=totals["垃圾时间"]||0,work=totals["工作"]||0;let text=`这段时间你记录了 <b>${fmt(total)}小时</b>，平均每天约 <b>${fmt(total/days)}小时</b>。投入最多的是 <b>${top[0]}</b>，占已记录时间 ${(top[1]/total*100).toFixed(0)}%。`;if(trash/total>.15)text+=` 垃圾时间占已记录时长的 <b>${(trash/total*100).toFixed(0)}%</b>。可以观察它通常发生在什么情境，不必急着自责。`;if(study)text+=` 按当前学习节奏推算，一年约投入 <b>${fmt(study/days*365)}小时</b>学习。`;if(work/total>.45)text+=" 工作投入占比较高，可以留意休息、健康和关系是否被挤压。";text+="<br><br><b>留给你的问题：</b>你投入最多时间的事情，真的是你最希望长期变好的事情吗？";$("feedback").innerHTML=text;}
+
+function hoursOf(r){return Math.max(0,minutes(r.end)-minutes(r.start))/60;}
+function daysBetween(a,b){return Math.max(1,Math.round((b-a)/86400000)+1);}
+function pct(a,b){return b>0?a/b*100:0;}
+function renderTrend(items,start,end){
+ const count=daysBetween(start,end),first=count>7?addDays(end,-6):start,dates=[];
+ for(let d=new Date(first);d<=end;d=addDays(d,1))dates.push(new Date(d));
+ const vals=dates.map(d=>({d,h:items.filter(r=>r.date===toISO(d)).reduce((s,r)=>s+hoursOf(r),0)}));
+ const max=Math.max(1,...vals.map(x=>x.h));
+ $("trendChart").innerHTML=vals.map(x=>`<div class="trend-col"><span class="trend-value">${fmt(x.h)}h</span><div class="trend-track"><i class="trend-fill" style="height:${x.h?Math.max(3,x.h/max*100):0}%"></i></div><span class="trend-day">${x.d.getMonth()+1}/${x.d.getDate()}</span></div>`).join("");
+ $("trendNote").textContent=`${vals.filter(x=>x.h>0).length}/${vals.length}天有记录；日均记录 ${fmt(vals.reduce((s,x)=>s+x.h,0)/Math.max(1,vals.length))} 小时。${count>7?"图表展示最近7天。":""}`;
+}
+function renderBehavior(items,total,days,totals){
+ if(!items.length){$("behaviorInsights").innerHTML='<div class="insight-item">目前还没有记录。先连续记录几天，反馈才有参考价值。</div>';return;}
+ const active=new Set(items.map(r=>r.date)).size,trash=totals["垃圾时间"]||0,study=totals["学习"]||0,work=totals["工作"]||0,sleep=totals["睡眠"]||0;
+ const a=[`所选周期内有 <b>${active}/${days} 天</b>留下记录，记录覆盖率约 <b>${pct(active,days).toFixed(0)}%</b>。`];
+ if(trash)a.push(`“垃圾时间”标签累计 <b>${fmt(trash)} 小时</b>。可以留意它集中出现的时段和触发情境，不必急着自责。`);
+ if(study)a.push(`学习标签累计 <b>${fmt(study)} 小时</b>，平均每天约 <b>${fmt(study/days)} 小时</b>。`);
+ if(total&&work/total>.45)a.push("工作记录占比较高。可以同时记录休息和生活活动，观察是否有恢复时间。");
+ if(!sleep)a.push("没有睡眠记录，因此暂时无法评估作息或睡眠时长。");
+ $("behaviorInsights").innerHTML=a.map(x=>`<div class="insight-item">${x}</div>`).join("");
+}
+function renderDeep(items,total,days){
+ const active=new Set(items.map(r=>r.date)).size,peak={},longest=items.reduce((m,r)=>Math.max(m,hoursOf(r)),0);
+ let avgStart=0;items.forEach(r=>{avgStart+=minutes(r.start);const mid=Math.floor((minutes(r.start)+minutes(r.end))/2/60);peak[mid]=(peak[mid]||0)+1;});
+ avgStart=items.length?avgStart/items.length:0;
+ const common=Object.entries(peak).sort((a,b)=>b[1]-a[1])[0];
+ const time=items.length?String(Math.floor(avgStart/60)).padStart(2,"0")+":"+String(Math.round(avgStart%60)).padStart(2,"0"):"—";
+ $("deepMetrics").innerHTML=`<div class="metric-card"><span>日均记录</span><strong>${fmt(total/days)}h</strong></div><div class="metric-card"><span>活跃记录天数</span><strong>${active}/${days}</strong></div><div class="metric-card"><span>单条最长记录</span><strong>${fmt(longest)}h</strong></div><div class="metric-card"><span>平均开始时间</span><strong>${time}</strong></div>`;
+ $("deepNote").textContent=items.length?`记录最常出现的时段约为 ${common?String(common[0]).padStart(2,"0")+":00":"—"} 附近（按记录中点统计）。这里只分析已记录活动，不推断未记录时间。`:"添加记录后，这里会显示深度分析。";
+}
+function renderHabit(items,start,end,days){
+ if(items.length<2||days<2){$("habitChanges").innerHTML='<div class="insight-item">至少需要两天记录，才能初步比较习惯变化。</div>';return;}
+ const split=addDays(start,Math.floor(days/2)),first=items.filter(r=>fromISO(r.date)<split),second=items.filter(r=>fromISO(r.date)>=split);
+ if(!first.length||!second.length){$("habitChanges").innerHTML='<div class="insight-item">记录目前集中在周期的一侧。继续记录，覆盖前后两个阶段后即可比较。</div>';return;}
+ const d1=Math.max(1,daysBetween(start,addDays(split,-1))),d2=Math.max(1,daysBetween(split,end));
+ const names=[...new Set([...first,...second].flatMap(categoriesOf))],rows=names.map(name=>{
+  const x=first.filter(r=>categoriesOf(r).includes(name)).reduce((s,r)=>s+hoursOf(r),0)/d1;
+  const y=second.filter(r=>categoriesOf(r).includes(name)).reduce((s,r)=>s+hoursOf(r),0)/d2,diff=y-x;
+  const label=Math.abs(diff)<.05?"基本持平":diff>0?"增加":"减少",cls=Math.abs(diff)<.05?"change-flat":diff>0?"change-up":"change-down";
+  return `<div class="change-row"><span>${name} · ${label}</span><b class="${cls}">${diff>0?"+":""}${fmt(diff)}h/天</b></div>`;
+ });
+ $("habitChanges").innerHTML=rows.join("")||'<div class="insight-item">前后阶段暂无可比较的分类记录。</div>';
+}
+function renderProfile(){
+ let start,end;
+ if(useCustom){start=fromISO($("customStart").value||selectedDate);end=fromISO($("customEnd").value||selectedDate);}
+ else{end=fromISO(selectedDate);start=addDays(end,-activePeriod+1);}
+ if(start>end){$("profileTotal").textContent="—";$("profileRange").textContent="日期范围无效";$("profileBars").innerHTML="";$("feedback").textContent="开始日期不能晚于结束日期。";return;}
+ const items=records.filter(r=>fromISO(r.date)>=start&&fromISO(r.date)<=end),totals={};let total=0;
+ items.forEach(r=>{const h=hoursOf(r);total+=h;categoriesOf(r).forEach(n=>totals[n]=(totals[n]||0)+h);});
+ const days=daysBetween(start,end);
+ $("profileTotal").textContent=fmt(total)+"h";$("profileRange").textContent=`${toISO(start)} 至 ${toISO(end)} · ${items.length}条记录`;
+ $("profileBars").innerHTML=Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([n,h])=>`<div class="profile-row"><div class="profile-row-head"><span>${n}</span><b>${fmt(h)}h · ${pct(h,total).toFixed(0)}%*</b></div><div class="profile-bar"><span style="width:${Math.min(100,pct(h,total))}%;background:${colorOf(n)}"></span></div></div>`).join("");
+ if(!items.length)$("feedback").textContent="开始记录时间，这里会逐渐形成你的时间画像。";
+ else{const top=Object.entries(totals).sort((a,b)=>b[1]-a[1])[0];let t=`这段时间你记录了 <b>${fmt(total)} 小时</b>，平均每天约 <b>${fmt(total/days)} 小时</b>。按分类标签累计，投入最多的是 <b>${top[0]}</b>（${fmt(top[1])} 小时）。`;if(totals["垃圾时间"])t+=` “垃圾时间”标签累计 <b>${fmt(totals["垃圾时间"])} 小时</b>，可以继续观察它出现的时段。`;t+="<br><br><b>留给你的问题：</b>你最希望增加或减少哪一种时间投入？";$("feedback").innerHTML=t;}
+ renderTrend(items,start,end);renderBehavior(items,total,days,totals);renderDeep(items,total,days);renderHabit(items,start,end,days);
+}
 function renderCategoryOptions(selected){const chosen=new Set(selected);$("categoryOptions").innerHTML=CATEGORIES.map(([name,color])=>`<label class="category-option"><input type="checkbox" value="${name}" ${chosen.has(name)?"checked":""}><i class="swatch" style="background:${color}"></i><span>${name}</span></label>`).join("");}
 function selectedCategories(){return [...$("categoryOptions").querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);}
 function openModal(id){editingId=id||null;const r=id?records.find(x=>String(x.id)===String(id)):null;$("modalHeading").textContent=r?"编辑时间记录":"添加时间记录";$("activityName").value=r?r.title:"";$("activityDate").value=r?r.date:selectedDate;$("activityStart").value=r?r.start:"09:00";$("activityEnd").value=r?r.end:"10:00";renderCategoryOptions(r?categoriesOf(r):["工作"]);$("deleteBtn").style.display=r?"inline-block":"none";$("overlapWarning").style.display="none";$("modalBackdrop").classList.add("open");$("activityName").focus();}
