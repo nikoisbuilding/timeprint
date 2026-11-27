@@ -338,26 +338,28 @@ button,input,select{font:inherit}button{cursor:pointer}
 
 <div class="toast" id="toast"></div>
 <script>
+/*
+ * TIMEPRINT clean first-run initialization v3.
+ * This version intentionally uses a NEW marker so it also resets installations
+ * that already ran earlier clean-install versions. Only TIMEPRINT-prefixed
+ * localStorage entries are removed; unrelated site/browser data is untouched.
+ */
+(function () {
+  const RESET_KEY = "timeprint_clean_install_v3_20261128_completed";
+  if (localStorage.getItem(RESET_KEY) === "1") return;
+
+  const ownedKeys = Object.keys(localStorage).filter(key =>
+    key.startsWith("timeprint_")
+  );
+  ownedKeys.forEach(key => localStorage.removeItem(key));
+
+  localStorage.setItem(RESET_KEY, "1");
+})();
+</script>
+
+<script>
 (function(){
 "use strict";
-/*
- * TIMEPRINT one-time test-data reset.
- * Removes only TIMEPRINT-owned localStorage entries; unrelated site/browser data is untouched.
- * The marker prevents wiping newly entered user data on subsequent launches.
- */
-const TIMEPRINT_RESET_MARKER = "timeprint_test_data_cleared_v1";
-if (localStorage.getItem(TIMEPRINT_RESET_MARKER) !== "1") {
-  [
-    "timeprint_records_v1",
-    "timeprint_profile_v1",
-    "timeprint_goals_v1",
-    "timeprint_reflections_v1",
-    "timeprint_reports_v1",
-    "timeprint_categories_v1",
-    "timeprint_focus_categories_v1"
-  ].forEach(key => localStorage.removeItem(key));
-  localStorage.setItem(TIMEPRINT_RESET_MARKER, "1");
-}
 const REFLECTION_QUESTIONS = ["这段时间，你最满意的一次时间安排是什么？为什么？", "最近哪件事占用了时间，却没有给你带来相应价值？", "如果下周只能为一个目标多留出两小时，你会选什么？", "你最近把时间花在了真正重要的事情上吗？", "哪一种活动结束后，你通常会觉得更有能量？", "哪一种活动最容易让你不知不觉花掉很多时间？", "最近有没有一件重要的事，被琐碎事务挤到了后面？", "你希望下周重复本周的哪一个时间安排？", "你希望下周减少哪一种不必要的时间消耗？", "最近一次让你觉得时间过得很值得的经历是什么？", "你现在的时间安排，和你想成为的人一致吗？", "你有没有把太多时间花在紧急、却不重要的事情上？", "哪件事值得你提前安排时间，而不是等有空再做？", "最近你有没有为自己留出真正放松、不被打扰的时间？", "你最想保护的一段个人时间是什么时候？", "哪些事情可以做得更简单，从而节省时间？", "最近有什么事情其实可以拒绝，却因为习惯而答应了？", "你是否给最重要的目标安排了固定时间？", "如果重新安排过去一周，你最想改变哪一天？", "最近哪一种时间投入最接近你的长期目标？", "你是否把休息当成计划的一部分，而不是完成任务后的奖励？", "哪一种活动让你感觉自己正在稳步成长？", "最近有没有因为拖延，让一件小事占据了更多时间？", "你通常在一天中的哪个时段最专注？有好好利用它吗？", "哪些时间段最容易被手机或临时消息打断？", "你希望把哪件事从‘有空再做’变成固定习惯？", "最近有没有一项投入，结果暂时看不见，但仍值得坚持？", "你是否给社交、独处和工作留出了合适的空间？", "哪一类事情最值得你减少切换和中断？", "最近你有没有为了效率牺牲了必要的休息？", "你最希望增加的是时间数量，还是时间的专注质量？", "你做的哪些事情，其实并不需要亲自完成？", "最近一次感到忙碌却没有进展，发生在什么情境？", "什么事情值得你在下周开始前就安排进日历？", "你是否给长期重要、短期不紧急的事情留出了位置？", "最近有没有一段时间，让你感到生活节奏刚刚好？", "你希望减少哪一种重复性、低价值的时间消耗？", "你是否清楚自己每天最容易在哪个环节分心？", "哪件事如果每天只投入二十分钟，长期会产生明显变化？", "你现在的时间分配，反映了你真正重视的事情吗？", "最近你最想感谢自己投入时间做了什么？", "哪件事让你感觉在主动选择生活，而不是被事情推着走？", "你有没有把太多时间用于准备，却迟迟没有开始行动？", "你最需要建立的一个时间边界是什么？", "最近有没有什么值得停止、委托或自动化的事情？", "你是否为重要任务预留了缓冲时间？", "哪一种投入让你获得了超出时间成本的长期收益？", "你是否在不同目标之间分配得过于分散？", "如果本周只保留三项重点，你会保留哪三项？", "最近有没有一件事，做完后你发现其实没有那么重要？", "你最想把哪段碎片时间转化为更有意义的时间？", "你是否给自己留出了不带目的的探索时间？", "最近的睡眠和休息，是否支持你想要的生活节奏？", "你有没有为了看起来很忙，而忽略真正重要的进展？", "哪一种活动最容易让你进入心流状态？", "你最近是否有意识地安排与重要的人相处？", "你最想减少的是某种活动，还是它发生的频率？", "哪一项长期目标最近得到的时间支持最少？", "你是否把最清醒的时段留给了最重要的事情？", "最近有没有因为计划过满，导致执行质量下降？", "什么事情可以从每周做一次，调整为更稳定的小步行动？", "你愿意为哪一个目标连续投入四周，观察变化？", "最近你有没有给自己安排一段完全不需要产出的时间？", "你觉得当前最需要调整的是开始时间、持续时间，还是结束时间？", "哪些事情值得集中处理，而不是分散到整天？", "最近有没有因为频繁切换任务而感到疲惫？", "你是否为运动、健康和身体维护留出了稳定时间？", "你希望自己的普通工作日呈现怎样的节奏？", "哪一个习惯正在悄悄改善你的生活？", "最近哪一项投入只是看起来重要，实际效果却不明显？", "如果把一项活动的时间减少一半，生活会受到什么影响？", "你是否愿意为真正重要的事情腾出空间，即使需要放弃一些选择？", "最近有没有一段时间被低估了，但其实对你很重要？", "你是否给创造、思考和深度工作留出了连续时间？", "哪一种活动适合设定明确的结束时间？", "你最容易在哪种情绪或情境下偏离原本计划？", "最近有没有因为害怕做不好，而迟迟没有投入时间？", "你是否把目标拆成了足够小、容易开始的行动？", "哪一个目标值得你在下周减少其他事情来支持它？", "你希望一个月后的自己，感谢现在的你做了什么？", "你最近的时间投入中，哪些来自主动选择，哪些来自惯性？", "有没有一件事，你可以少做一点，却不会失去真正重要的价值？", "你是否给意外情况留出了足够弹性？", "最近你最想恢复的一个好习惯是什么？", "你希望把哪一项投入从偶尔发生变成稳定发生？", "什么事情最值得你在开始前先明确完成标准？", "你最近有没有把注意力放在可控的事情上？", "哪一项活动值得你记录得更准确，以便看清真实情况？", "你是否在某个目标上投入很多时间，却缺少阶段性复盘？", "最近有没有一件小事，持续改善了你的日常体验？", "你最想让哪一种时间投入变得更有质量？", "如果下周少安排一件事，你会选择哪一件？", "你希望把更多时间留给自己、他人，还是长期目标？", "最近有没有什么事情提醒你，时间并不需要全部被填满？", "你是否愿意为一个重要目标设置不被打扰的时间块？", "哪一种活动最值得你从‘被动发生’改为‘主动安排’？", "最近你的时间安排中，最需要被看见的变化是什么？", "如果不考虑别人的期待，你最想怎样使用下周的时间？", "你希望四周后的时间结构出现什么具体变化？", "此刻最值得你认真投入的一件事是什么？"];
 const SESSION_REFLECTION_QUESTION = REFLECTION_QUESTIONS[Math.floor(Math.random()*REFLECTION_QUESTIONS.length)];
 
@@ -387,6 +389,19 @@ const timeValueOf=r=>{
  return TIME_VALUES.some(x=>x[0]===r.timeValue)?r.timeValue:"Maintenance";
 };
 const categoryTimeValue=name=>(CATEGORIES.find(c=>c[0]===name)||[])[2]||"Maintenance";
+
+function allocationForCurrentCategories(categoryNames,durationMinutes){
+ const values=[...new Set(categoryNames.map(categoryTimeValue))];
+ const selectedValues=values.length?values:["Maintenance"];
+ const allocation={Consumption:0,Maintenance:0,Investment:0};
+ const each=Math.floor(durationMinutes/selectedValues.length);
+ const remainder=durationMinutes-each*selectedValues.length;
+ selectedValues.forEach((value,index)=>{
+  allocation[value]=each+(index===0?remainder:0);
+ });
+ return allocation;
+}
+
 const STORAGE_KEY="timeprint_records_v1";
 const $=id=>document.getElementById(id);
 const colorOf=name=>(CATEGORIES.find(c=>c[0]===name)||[])[1]||"#87929e";
@@ -433,10 +448,66 @@ const segmentRecords=(items,start,end)=>{
 };
 const recordHours=r=>(recordEndMs(r)-recordStartMs(r))/3600000;
 
+/*
+ * Resolve a record's time-value allocation against its actual duration.
+ * - A single current category value always receives the full record duration.
+ * - A valid manual split across multiple current values is preserved.
+ * - Missing, incomplete, over-allocated, or stale allocations are rebuilt.
+ */
+function resolveRecordValueAllocation(record){
+ const durationMinutes=Math.max(0,Math.round((recordEndMs(record)-recordStartMs(record))/60000));
+ const names=categoriesOf(record);
+ let values=[...new Set(names.map(categoryTimeValue))];
+ if(!values.length) values=[timeValueOf(record)];
+ const result={Consumption:0,Maintenance:0,Investment:0};
+
+ if(values.length===1){
+  result[values[0]]=durationMinutes;
+  return result;
+ }
+
+ const existing=record.timeAllocation&&typeof record.timeAllocation==="object"?record.timeAllocation:null;
+ if(existing){
+  let sum=0,valid=true;
+  TIME_VALUES.forEach(([key])=>{
+   const amount=Number(existing[key]||0);
+   if(!Number.isFinite(amount)||amount<0||!Number.isInteger(amount)) valid=false;
+   result[key]=valid?amount:0;
+   sum+=Number.isFinite(amount)&&amount>=0?amount:0;
+   if(!values.includes(key)&&amount!==0) valid=false;
+  });
+  if(valid&&sum===durationMinutes) return result;
+ }
+
+ return allocationForCurrentCategories(names,durationMinutes);
+}
+
+
 const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1);
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let records=[];
 try{const raw=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");if(Array.isArray(raw))records=raw;}catch(err){records=[];}
+
+// Repair legacy/incomplete allocations once on load. The actual record duration
+// is authoritative; this guarantees value totals reconcile to recorded time.
+let allocationsRepaired=false;
+records=records.map(record=>{
+ const allocation=resolveRecordValueAllocation(record);
+ const values=[...new Set(categoriesOf(record).map(categoryTimeValue))];
+ const resolvedTimeValue=values.length===1?values[0]:(values.length>1?"Mixed":timeValueOf(record));
+ const old=record.timeAllocation||{};
+ const allocationChanged=TIME_VALUES.some(([key])=>Number(old[key]||0)!==allocation[key]);
+ const timeValueChanged=record.timeValue!==resolvedTimeValue;
+ if(allocationChanged||timeValueChanged) allocationsRepaired=true;
+ return allocationChanged||timeValueChanged
+  ? {...record,timeValue:resolvedTimeValue,timeAllocation:allocation}
+  : record;
+});
+if(allocationsRepaired){
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(records));}
+ catch(err){console.warn("TIMEPRINT allocation repair could not be persisted:",err);}
+}
+
 let selectedDate=toISO(new Date()),currentView="day",activePeriod=3,useCustom=false,editingId=null;
 
 function saveData(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(records));}catch(err){showToast("浏览器存储空间不足，记录未能保存");}}
@@ -628,9 +699,10 @@ function renderProfile(){
  const valueTotals={"Consumption":0,"Maintenance":0,"Investment":0};
  allSegments.forEach(r=>{
   const fullHours=recordHours(r),segmentHours=hoursOf(r),ratio=fullHours>0?segmentHours/fullHours:0;
-  const alloc=r.timeAllocation&&typeof r.timeAllocation==="object"?r.timeAllocation:null;
-  if(alloc){TIME_VALUES.forEach(([key])=>{valueTotals[key]+=(Math.max(0,Number(alloc[key])||0)/60)*ratio;});}
-  else{valueTotals[timeValueOf(r)]+=segmentHours;}
+  const allocation=resolveRecordValueAllocation(r);
+  TIME_VALUES.forEach(([key])=>{
+   valueTotals[key]+=(Math.max(0,Number(allocation[key])||0)/60)*ratio;
+  });
  });
  const valueColors={Consumption:"#d6a24c",Maintenance:"#8198b7",Investment:"#319b88"};
  const valueLabels={Consumption:"消费型",Maintenance:"维持型",Investment:"投资型"};
@@ -642,7 +714,7 @@ function renderProfile(){
  $("donutTotal").textContent=fmt(allTotal)+"h";
  $("timeValueLegend").innerHTML=valueOrder.map(k=>`<div class="value-choice"><i class="value-dot" style="background:${valueColors[k]}"></i><span class="value-choice-main"><b>${valueLabels[k]}</b><small>${allTotal?Math.round(valueTotals[k]/allTotal*100):0}% 的记录时间</small></span><strong>${fmt(valueTotals[k])}h</strong></div>`).join("");
  renderAnalysisSections();
- $("timeValueNote").textContent=`${toISO(start)} 至 ${toISO(end)}：维持生活 ${fmt(valueTotals.Maintenance)} 小时；消费型时间 ${fmt(valueTotals.Consumption)} 小时；投资未来 ${fmt(valueTotals.Investment)} 小时。每条记录按分配分钟数统计，不会重复计算；跨天记录按各日实际时长比例拆分。旧记录沿用原有时间价值归类。`;
+ $("timeValueNote").textContent=`${toISO(start)} 至 ${toISO(end)}：维持生活 ${fmt(valueTotals.Maintenance)} 小时；消费型时间 ${fmt(valueTotals.Consumption)} 小时；投资未来 ${fmt(valueTotals.Investment)} 小时。每条记录的时间价值分配必须与实际记录时长一致；异常分配会按当前分类自动修复。跨天记录按各日实际时长比例拆分。`;
 
  // All analytical views below the time-structure donut use the user's Focus selection.
  const selectedNames=new Set(FOCUS_CATEGORY_NAMES);
@@ -862,16 +934,51 @@ function saveCategoryDefinition(){
  if(!name){showToast("请填写分类名称");return;}
  if(CATEGORIES.some(c=>c[0]===name&&c[0]!==editingCategoryName)){showToast("这个分类名称已经存在");return;}
  if(!TIME_VALUES.some(v=>v[0]===value)){showToast("请选择时间价值");return;}
+
  if(editingCategoryName){
   const oldName=editingCategoryName;
+  const oldCategory=CATEGORIES.find(c=>c[0]===oldName);
+  const valueChanged=!!oldCategory&&oldCategory[2]!==value;
+  const affectedIds=new Set(
+   valueChanged
+    ? records.filter(r=>categoriesOf(r).includes(oldName)).map(r=>String(r.id))
+    : []
+  );
+
   CATEGORIES=CATEGORIES.map(c=>c[0]===oldName?[name,color,value]:c);
+
   if(oldName!==name){
    records=records.map(r=>({...r,categories:(r.categories||[]).map(x=>x===oldName?name:x)}));
    FOCUS_CATEGORY_NAMES=FOCUS_CATEGORY_NAMES.map(x=>x===oldName?name:x);
    saveFocusCategories();
   }
- }else CATEGORIES.push([name,color,value]);
- saveCategories();saveData();renderCategoryManager();resetCategoryForm();render();showToast("分类已保存");
+
+  // Rebuild only records that use the edited category when its time-value mapping changes.
+  // This prevents stale historical allocations from overriding the current category definition.
+  if(valueChanged){
+   records=records.map(r=>{
+    if(!affectedIds.has(String(r.id)))return r;
+    const names=categoriesOf(r);
+    const durationMinutes=Math.max(0,Math.round(recordHours(r)*60));
+    const currentValues=[...new Set(names.map(categoryTimeValue))];
+    return {
+     ...r,
+     timeValue:currentValues.length===1?currentValues[0]:"Mixed",
+     timeAllocation:allocationForCurrentCategories(names,durationMinutes)
+    };
+   });
+  }
+ }else{
+  CATEGORIES.push([name,color,value]);
+ }
+
+ saveCategories();
+ saveData();
+ renderCategoryManager();
+ resetCategoryForm();
+ render();
+ $("categoryManagerBackdrop").classList.remove("open");
+ showToast("分类已保存");
 }
 
 /* All controls are wired once after the document exists. */
@@ -998,4 +1105,5 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
 </body></html>
