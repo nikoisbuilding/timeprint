@@ -124,7 +124,7 @@ button,input,select{font:inherit}button{cursor:pointer}
  <div class="calendar-content" id="calendarContent"></div>
 </main>
 <aside class="panel sidebar" id="sidebar">
- <section class="sidebar-section"><h3>时间分类 · 当前日期</h3><div class="category-list" id="categoryList"></div></section>
+ <section class="sidebar-section"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px"><h3 style="margin:0">时间分类 · 当前日期</h3><button class="btn" type="button" id="manageCategoriesBtn" style="padding:6px 9px;font-size:11px">管理分类</button></div><div class="category-list" id="categoryList"></div></section>
  <section class="sidebar-section"><h3>时间画像</h3>
   <div class="period-tabs" id="periodTabs"><button type="button" class="active" data-days="3">3天</button><button type="button" data-days="7">7天</button><button type="button" data-days="30">1个月</button><button type="button" data-days="180">半年</button></div>
   <div class="custom-dates"><label>开始日期<input type="date" id="customStart"></label><label>结束日期<input type="date" id="customEnd"></label></div>
@@ -140,18 +140,62 @@ button,input,select{font:inherit}button{cursor:pointer}
 </div></div>
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><h2 id="modalHeading">添加时间记录</h2><div class="form-grid">
 <div class="field full"><label for="activityName">活动名称</label><input id="activityName" maxlength="60" placeholder="例如：英语学习、客户会议"></div>
-<div class="field full"><label>分类（可多选）</label><div id="categoryOptions" class="category-options"></div><div class="category-help">同一段时间可以属于多个分类，例如「通勤 + 学习」。</div></div><div class="field full"><label for="timeValue">时间价值</label><select id="timeValue"><option value="Consumption">Consumption · 消费型</option><option value="Maintenance" selected>Maintenance · 维持型</option><option value="Investment">Investment · 投资型</option></select><div class="category-help">这段时间主要发挥什么作用？每条记录只选择一种。</div></div><div class="field"><label for="activityStartDate">开始日期</label><input type="date" id="activityStartDate"></div>
+<div class="field full"><label>分类（可多选）</label><div id="categoryOptions" class="category-options"></div><div class="category-help">同一段时间可以属于多个分类，例如「通勤 + 学习」。</div></div><div class="field"><label for="activityStartDate">开始日期</label><input type="date" id="activityStartDate"></div>
 <div class="field"><label for="activityStart">开始时间</label><input type="time" id="activityStart" value="09:00"></div>
 <div class="field"><label for="activityEndDate">结束日期</label><input type="date" id="activityEndDate"></div>
 <div class="field"><label for="activityEnd">结束时间</label><input type="time" id="activityEnd" value="10:00"></div>
 </div><div class="warning" id="overlapWarning">这段时间与已有记录重叠，请检查时间。</div><div class="modal-footer"><button class="btn" id="deleteBtn" style="display:none;color:#b34b4b">删除</button><div class="modal-right"><button class="btn" id="cancelBtn">取消</button><button class="btn primary" id="saveBtn">保存记录</button></div></div></div></div>
+
+<div class="modal-backdrop" id="categoryManagerBackdrop">
+ <div class="modal" style="max-width:560px;max-height:90vh;overflow:auto">
+  <h2>管理时间分类</h2>
+  <div class="category-help" style="font-size:12px;line-height:1.75;margin:-7px 0 15px">
+   分类是你记录「做了什么」的标签；时间价值是这件事主要发挥的作用。它不是给时间打分，也没有绝对好坏。
+   <br><b>消费型 Consumption：</b>主要获得即时愉悦或体验，如刷短视频、看剧、休闲娱乐。
+   <br><b>维持型 Maintenance：</b>维持日常生活和运转，如睡眠、吃饭、通勤、家务、日常工作。
+   <br><b>投资型 Investment：</b>为未来积累能力、健康或长期成果，如学习、健身、技能训练、个人项目。
+   <br>以下是建议归类，你可以按自己的生活方式修改。爱好不一定属于同一类：休闲型爱好可选消费型，技能成长型爱好可选投资型。
+  </div>
+  <div id="categoryManagerList" class="category-list" style="gap:9px"></div>
+  <div class="analytics-block">
+   <h4 class="analytics-title">新增 / 编辑分类</h4>
+   <div class="form-grid">
+    <div class="field"><label for="categoryNameInput">分类名称</label><input id="categoryNameInput" maxlength="20" placeholder="例如：阅读"></div>
+    <div class="field"><label for="categoryColorInput">分类颜色</label><input id="categoryColorInput" type="color" value="#2f9d91" style="height:42px;padding:4px"></div>
+    <div class="field full"><label for="categoryValueInput">关联时间价值</label><select id="categoryValueInput">
+     <option value="Consumption">Consumption · 消费型</option>
+     <option value="Maintenance">Maintenance · 维持型</option>
+     <option value="Investment" selected>Investment · 投资型</option>
+    </select></div>
+   </div>
+   <div class="category-help">保存后，添加时间记录时只需选择行为分类，时间价值会自动带出。若同时选择多个分类，请确保它们关联同一种时间价值。</div>
+   <div class="modal-footer"><button class="btn" id="resetCategoryFormBtn" type="button">清空</button><div class="modal-right"><button class="btn" id="closeCategoryManagerBtn" type="button">关闭</button><button class="btn primary" id="saveCategoryBtn" type="button">保存分类</button></div></div>
+  </div>
+ </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <script>
 (function(){
 "use strict";
-const CATEGORIES=[["工作","#279b83"],["学习","#8b73b5"],["运动","#d66c67"],["生活","#d99a43"],["娱乐","#4e83c4"],["爱好","#2f9d91"],["社交","#c16d9b"],["睡眠","#66758f"],["通勤","#7c9299"],["垃圾时间","#f0c343"]];
+const DEFAULT_CATEGORIES=[
+ ["工作","#279b83","Maintenance"],["学习","#8b73b5","Investment"],["运动","#d66c67","Investment"],
+ ["生活","#d99a43","Maintenance"],["娱乐","#4e83c4","Consumption"],["爱好","#2f9d91","Consumption"],
+ ["社交","#c16d9b","Consumption"],["睡眠","#66758f","Maintenance"],["通勤","#7c9299","Maintenance"],
+ ["垃圾时间","#f0c343","Consumption"]
+];
 const TIME_VALUES=[["Consumption","消费型"],["Maintenance","维持型"],["Investment","投资型"]];
-const timeValueOf=r=>TIME_VALUES.some(x=>x[0]===r.timeValue)?r.timeValue:"Maintenance";
+const CATEGORY_STORAGE_KEY="timeprint_categories_v1";
+let CATEGORIES=DEFAULT_CATEGORIES.map(x=>x.slice());
+try{const saved=JSON.parse(localStorage.getItem(CATEGORY_STORAGE_KEY)||"null");if(Array.isArray(saved)&&saved.length)CATEGORIES=saved.filter(x=>Array.isArray(x)&&x.length>=3&&x[0]).map(x=>[String(x[0]),String(x[1]||"#87929e"),TIME_VALUES.some(v=>v[0]===x[2])?x[2]:"Maintenance"]);}catch(e){}
+const saveCategories=()=>localStorage.setItem(CATEGORY_STORAGE_KEY,JSON.stringify(CATEGORIES));
+const timeValueOf=r=>{
+ const names=Array.isArray(r.categories)?r.categories:(r.category?[r.category]:[]);
+ const found=CATEGORIES.find(c=>names.includes(c[0]));
+ if(found)return found[2];
+ return TIME_VALUES.some(x=>x[0]===r.timeValue)?r.timeValue:"Maintenance";
+};
+const categoryTimeValue=name=>(CATEGORIES.find(c=>c[0]===name)||[])[2]||"Maintenance";
 const STORAGE_KEY="timeprint_records_v1";
 const $=id=>document.getElementById(id);
 const colorOf=name=>(CATEGORIES.find(c=>c[0]===name)||[])[1]||"#87929e";
@@ -352,27 +396,33 @@ function renderProfile(){
  renderTrend(items,start,end);renderBehavior(items,total,days,start,end);renderDeep(items,total,days,start,end);renderHabit(items,start,end,days);
 }
 
-function renderCategoryOptions(selected){const chosen=new Set(selected);$("categoryOptions").innerHTML=CATEGORIES.map(([name,color])=>`<label class="category-option"><input type="checkbox" value="${name}" ${chosen.has(name)?"checked":""}><i class="swatch" style="background:${color}"></i><span>${name}</span></label>`).join("");}
+function renderCategoryOptions(selected){
+ const chosen=new Set(selected);
+ $("categoryOptions").innerHTML=CATEGORIES.map(([name,color,value])=>`<label class="category-option" title="时间价值：${TIME_VALUES.find(x=>x[0]===value)?.[1]||"维持型"}"><input type="checkbox" value="${escapeHTML(name)}" ${chosen.has(name)?"checked":""}><i class="swatch" style="background:${color}"></i><span>${escapeHTML(name)}<small style="display:block;color:#89939e;font-size:9px">${value==="Consumption"?"消费型":value==="Investment"?"投资型":"维持型"}</small></span></label>`).join("");
+}
 function selectedCategories(){return [...$("categoryOptions").querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);}
 function openModal(id){
  editingId=id||null;const r=id?records.find(x=>String(x.id)===String(id)):null;
  $("modalHeading").textContent=r?"编辑时间记录":"添加时间记录";$("activityName").value=r?r.title:"";
  $("activityStartDate").value=r?recordStartDate(r):selectedDate;$("activityEndDate").value=r?recordEndDate(r):selectedDate;
  $("activityStart").value=r?r.start:"09:00";$("activityEnd").value=r?r.end:"10:00";
- renderCategoryOptions(r?categoriesOf(r):["工作"]);$("timeValue").value=r?timeValueOf(r):"Maintenance";$("deleteBtn").style.display=r?"inline-block":"none";
+ renderCategoryOptions(r?categoriesOf(r):["工作"]);$("deleteBtn").style.display=r?"inline-block":"none";
  $("overlapWarning").style.display="none";$("modalBackdrop").classList.add("open");$("activityName").focus();
 }
 
 function closeModal(){$("modalBackdrop").classList.remove("open");}
 function saveRecord(){
  const title=$("activityName").value.trim(),startDate=$("activityStartDate").value,endDate=$("activityEndDate").value;
- const start=$("activityStart").value,end=$("activityEnd").value,categories=selectedCategories(),timeValue=$("timeValue").value;
+ const start=$("activityStart").value,end=$("activityEnd").value,categories=selectedCategories();
  if(!title||!startDate||!endDate||!start||!end){showToast("请填写完整信息");return;}
  if(!categories.length){showToast("请至少选择一个分类");return;}
  const startMs=dateTime(startDate,start),endMs=dateTime(endDate,end);
  if(endMs<=startMs){showToast("结束日期和时间必须晚于开始日期和时间");return;}
  const conflict=records.some(r=>String(r.id)!==String(editingId)&&overlapMs(startMs,endMs,recordStartMs(r),recordEndMs(r))>0);
  if(conflict){$("overlapWarning").style.display="block";return;}
+ const values=[...new Set(categories.map(categoryTimeValue))];
+ if(values.length>1){showToast("所选分类关联了不同的时间价值，请调整分类或只选择同一价值类型");return;}
+ const timeValue=values[0]||"Maintenance";
  const item={id:editingId||String(Date.now()),title,date:startDate,startDate,endDate,start,end,categories,timeValue};
  if(editingId)records=records.map(r=>String(r.id)===String(editingId)?item:r);else records.push(item);
  saveData();selectedDate=startDate;closeModal();render();showToast("时间记录已保存");
@@ -380,7 +430,42 @@ function saveRecord(){
 
 function changeDate(direction){const d=fromISO(selectedDate);if(currentView==="day")d.setDate(d.getDate()+direction);else if(currentView==="week")d.setDate(d.getDate()+7*direction);else if(currentView==="month")d.setMonth(d.getMonth()+direction);else d.setFullYear(d.getFullYear()+direction);selectedDate=toISO(d);render();}
 
+
+let editingCategoryName=null;
+function renderCategoryManager(){
+ $("categoryManagerList").innerHTML=CATEGORIES.map(([name,color,value])=>`<div class="category-row" style="padding:8px 10px;border:1px solid var(--line);border-radius:9px">
+  <span class="category-name"><i class="swatch" style="background:${color}"></i><span><b>${escapeHTML(name)}</b><small style="display:block;color:#87929e">${TIME_VALUES.find(x=>x[0]===value)?.[1]||"维持型"} · ${value}</small></span></span>
+  <span style="display:flex;gap:6px"><button class="btn" type="button" data-edit-category="${escapeHTML(name)}" style="padding:5px 8px;font-size:11px">编辑</button><button class="btn" type="button" data-delete-category="${escapeHTML(name)}" style="padding:5px 8px;font-size:11px;color:#b34b4b">删除</button></span>
+ </div>`).join("");
+}
+function resetCategoryForm(){
+ editingCategoryName=null;$("categoryNameInput").value="";$("categoryColorInput").value="#2f9d91";$("categoryValueInput").value="Investment";$("saveCategoryBtn").textContent="保存分类";
+}
+function openCategoryManager(){renderCategoryManager();resetCategoryForm();$("categoryManagerBackdrop").classList.add("open");}
+function saveCategoryDefinition(){
+ const name=$("categoryNameInput").value.trim(),color=$("categoryColorInput").value,value=$("categoryValueInput").value;
+ if(!name){showToast("请填写分类名称");return;}
+ if(CATEGORIES.some(c=>c[0]===name&&c[0]!==editingCategoryName)){showToast("这个分类名称已经存在");return;}
+ if(!TIME_VALUES.some(v=>v[0]===value)){showToast("请选择时间价值");return;}
+ if(editingCategoryName){
+  const oldName=editingCategoryName;
+  CATEGORIES=CATEGORIES.map(c=>c[0]===oldName?[name,color,value]:c);
+  if(oldName!==name)records=records.map(r=>({...r,categories:(r.categories||[]).map(x=>x===oldName?name:x)}));
+ }else CATEGORIES.push([name,color,value]);
+ saveCategories();saveData();renderCategoryManager();resetCategoryForm();render();showToast("分类已保存");
+}
+
 /* All controls are wired once after the document exists. */
+$("manageCategoriesBtn").addEventListener("click",openCategoryManager);
+$("closeCategoryManagerBtn").addEventListener("click",()=>$("categoryManagerBackdrop").classList.remove("open"));
+$("resetCategoryFormBtn").addEventListener("click",resetCategoryForm);
+$("saveCategoryBtn").addEventListener("click",saveCategoryDefinition);
+$("categoryManagerList").addEventListener("click",e=>{
+ const edit=e.target.closest("[data-edit-category]"),del=e.target.closest("[data-delete-category]");
+ if(edit){const c=CATEGORIES.find(x=>x[0]===edit.dataset.editCategory);if(!c)return;editingCategoryName=c[0];$("categoryNameInput").value=c[0];$("categoryColorInput").value=c[1];$("categoryValueInput").value=c[2];$("saveCategoryBtn").textContent="更新分类";}
+ if(del){const name=del.dataset.deleteCategory;if(!window.confirm(`确定删除「${name}」分类吗？已有记录中的该标签也会移除。`))return;CATEGORIES=CATEGORIES.filter(c=>c[0]!==name);records=records.map(r=>({...r,categories:(r.categories||[]).filter(x=>x!==name)}));saveCategories();saveData();renderCategoryManager();render();showToast("分类已删除");}
+});
+$("categoryManagerBackdrop").addEventListener("click",e=>{if(e.target===$("categoryManagerBackdrop"))$("categoryManagerBackdrop").classList.remove("open");});
 $("viewSwitch").addEventListener("click",e=>{const b=e.target.closest("button[data-view]");if(!b)return;currentView=b.dataset.view;render();});
 $("prevBtn").addEventListener("click",()=>changeDate(-1));$("nextBtn").addEventListener("click",()=>changeDate(1));
 $("datePicker").addEventListener("change",e=>{if(e.target.value){selectedDate=e.target.value;render();}});
