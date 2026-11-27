@@ -55,7 +55,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 .sidebar h3{font-size:15px;margin:0 0 15px}.category-list{display:grid;gap:11px}
 .category-row{display:flex;justify-content:space-between;align-items:center;font-size:12px}
 .category-name{display:flex;align-items:center;gap:9px}.swatch{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none}
-.period-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#f0f2f5;padding:4px;border-radius:10px}
+.period-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#f0f2f5;padding:4px;border-radius:10px}
 .period-tabs button{border:0;background:transparent;color:#75808c;border-radius:7px;padding:8px 2px;font-size:11px}
 .period-tabs button.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px #0001}
 .custom-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -101,6 +101,116 @@ button,input,select{font:inherit}button{cursor:pointer}
 .change-row:last-child{border:0}
 .change-up{color:#23856f}.change-down{color:#b56a45}.change-flat{color:#77818c}
 
+
+/* TIMEPRINT V1.0: three-page navigation and account workspace */
+.app-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:#e9edf1;padding:5px;border-radius:14px;margin:0 0 18px}
+.nav-tab{border:0;background:transparent;border-radius:10px;padding:10px 8px;color:#74808c;font-weight:750;display:flex;align-items:center;justify-content:center;gap:8px}
+.nav-tab small{font-size:10px;font-weight:550;opacity:.75}
+.nav-tab.active{background:#fff;color:#202a38;box-shadow:0 1px 5px #0001}
+.app-page{display:none}.app-page.active{display:block}
+.analysis-page-head{margin:4px 0 15px}.analysis-panel{padding:20px}
+.analysis-panel .sidebar-section{border:0;margin:0;padding:0}
+.analysis-panel .sidebar-section>h3:first-child{display:none}
+.analysis-panel .sidebar-section>.analytics-block{margin-top:18px}
+.analysis-panel .period-tabs{max-width:460px}
+.analysis-panel .custom-dates{max-width:460px}
+.analysis-panel .profile-total{font-size:34px}
+.account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start}
+.account-card{padding:20px;display:grid;gap:13px;min-width:0}
+.account-title{font-size:17px;font-weight:780}
+.account-intro{font-size:12px;color:var(--muted);line-height:1.7;margin:-7px 0 2px}
+.account-card .field{margin:0 0 2px}
+.account-card textarea,.account-card input,.account-card select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:#fff;color:var(--ink);font:inherit;resize:vertical}
+.account-card textarea{line-height:1.6}
+.goal-form{display:grid;gap:10px}
+.goal-form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.goal-list,.reflection-list,.report-history{display:grid;gap:8px}
+.goal-item,.reflection-item,.report-item{border:1px solid var(--line);border-radius:10px;padding:11px}
+.goal-item{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.goal-item strong,.reflection-item strong,.report-item strong{display:block;font-size:12px}
+.goal-item small,.reflection-item small,.report-item small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.goal-item button{border:0;background:transparent;color:#b34b4b;padding:5px}
+.empty-state,.report-status{font-size:11px;color:var(--muted);background:#f6f8fa;border-radius:9px;padding:12px;line-height:1.7}
+.ai-role-list{display:grid;gap:9px}
+.ai-role-list>div{padding:10px 11px;background:#f7f8fa;border-radius:9px}
+.ai-role-list b,.ai-role-list span{display:block}.ai-role-list b{font-size:12px}.ai-role-list span{font-size:11px;color:#68737f;margin-top:3px;line-height:1.6}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap}
+.reflection-item p,.report-item p{font-size:11px;line-height:1.7;white-space:pre-wrap;margin:7px 0 0}
+@media(max-width:760px){.account-grid{grid-template-columns:1fr}.analysis-panel{padding:14px}.nav-tab{flex-direction:column;gap:1px;padding:9px 4px}.header-actions #todayBtn{display:none}}
+
+
+.analysis-extras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.analysis-extras .account-card{box-shadow:none;border:1px solid var(--line);padding:16px}
+@media(max-width:760px){.analysis-extras{grid-template-columns:1fr}}
+
+
+#recordPage .layout{grid-template-columns:minmax(0,1fr) 300px}
+.record-category-panel{display:block!important;visibility:visible!important;min-height:0;padding:20px}
+.record-category-panel .sidebar-section{border:0;margin:0;padding:0}
+.record-category-panel .sidebar-section h3{margin:0}
+#recordPage #sidebar{display:none!important}
+@media(max-width:980px){#recordPage .layout{grid-template-columns:1fr}.record-category-panel{min-height:0}}
+
+
+.time-structure{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.structure-heading,.basic-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.structure-heading h4{margin:0;font-size:14px}.structure-heading span,.basic-heading span{font-size:11px;color:var(--muted)}
+.structure-main{display:grid;grid-template-columns:minmax(190px,240px) 1fr;align-items:center;gap:22px;padding:14px 0}
+.donut-wrap{display:flex;justify-content:center;align-items:center}
+.time-donut{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(#d6a24c 0 33%,#8198b7 33% 66%,#319b88 66% 100%)}
+.time-donut:before{content:"";position:absolute;inset:25px;border-radius:50%;background:var(--panel,#fff)}
+.donut-center{z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px}.donut-center strong{font-size:25px}.donut-center span{font-size:11px;color:var(--muted)}
+.value-legend{display:grid;gap:8px}
+.value-choice{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--panel,#fff);border-radius:10px;padding:10px 12px;text-align:left;width:100%;color:var(--ink);cursor:pointer}
+.value-choice.active{border-color:var(--ink);background:var(--soft,#f4f6f8)}
+.value-dot{width:10px;height:10px;border-radius:50%;flex:none}.value-choice-main{flex:1}.value-choice-main b{display:block;font-size:12px}.value-choice-main small{display:block;font-size:10px;color:var(--muted);margin-top:2px}.value-choice strong{font-size:13px}
+.value-detail{border:1px solid var(--line);border-radius:11px;padding:13px;margin:3px 0 15px}.value-detail-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}.value-detail-head b{font-size:13px}.value-detail-head span{font-size:11px;color:var(--muted)}
+.detail-category{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:12px}.detail-category span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.basic-time{border-top:1px solid var(--line);padding-top:13px}.basic-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.basic-chip{border:1px solid var(--line);background:var(--soft,#f6f7f9);border-radius:999px;padding:6px 10px;font-size:11px;color:var(--ink)}
+.basic-chip small{color:var(--muted);margin-left:5px}
+.other-categories{border-top:1px solid var(--line);margin-top:13px;padding-top:12px}
+.other-categories summary{cursor:pointer;font-size:12px;font-weight:650}.other-categories summary span{color:var(--muted);font-weight:400;margin-left:5px}
+@media(max-width:650px){.structure-main{grid-template-columns:1fr}.time-donut{width:170px;height:170px}.value-legend{grid-template-columns:1fr}}
+
+
+.analysis-sections{display:grid;gap:12px;margin-top:14px}
+.analysis-section{border-top:1px solid var(--line);padding-top:12px}
+.analysis-section-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.analysis-section-head b{font-size:13px}.analysis-section-head small{font-size:11px;color:var(--muted)}
+.analysis-section-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.analysis-section-chip{border:1px solid var(--line);background:var(--soft,#f6f7f9);border-radius:999px;padding:6px 10px;font-size:11px;color:var(--ink)}
+.analysis-section-chip small{color:var(--muted);margin-left:5px}
+.analysis-section-manager{display:grid;gap:8px;margin:10px 0}
+.analysis-section-manager-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:9px}
+.analysis-section-manager-row b{flex:1;font-size:12px}
+.analysis-section-manager-row label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.analysis-section-manager-row button{padding:4px 7px;font-size:11px}
+
+
+.analysis-section-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.analysis-section-toolbar-title{font-size:13px;font-weight:700}
+.section-create-panel{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft,#f7f8fa)}
+.section-form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.analysis-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.analysis-section-title-wrap{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.analysis-section-title-wrap small{font-size:11px;color:var(--muted)}
+.analysis-section-actions{display:flex;gap:6px}
+.analysis-section-actions .btn{padding:5px 9px;font-size:11px}
+
+
+.focus-category-editor{margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--soft,#f7f8fa)}
+.focus-category-options{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+.focus-category-option{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:white;font-size:13px;cursor:pointer}
+.focus-category-option input{accent-color:#202b3b}
+
+
+.trend-chart{display:flex;align-items:flex-end;gap:8px;min-height:170px;padding:12px 4px 4px;overflow-x:auto}
+.trend-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:34px;flex:1;height:150px}
+.trend-value,.trend-day{font-size:10px;color:var(--muted);white-space:nowrap}
+.trend-track{display:flex;align-items:flex-end;justify-content:center;width:100%;height:105px;background:var(--soft,#f3f5f7);border-radius:7px 7px 3px 3px;overflow:hidden}
+.trend-fill{display:block;width:70%;min-height:0;background:#319b88;border-radius:6px 6px 2px 2px}
+
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -115,6 +225,12 @@ button,input,select{font:inherit}button{cursor:pointer}
 <body>
 <div class="app">
 <header class="header"><div><div class="brand">TIMEPRINT</div><div class="tagline">YOUR TIME, YOUR LIFE.</div></div><div class="header-actions"><button class="btn" id="todayBtn">今天</button><button class="btn primary" id="addBtn">＋ 添加记录</button></div></header>
+<nav class="app-nav" aria-label="主导航">
+ <button type="button" class="nav-tab active" data-page="record"><span>记录</span><small>Record</small></button>
+ <button type="button" class="nav-tab" data-page="analysis"><span>分析</span><small>Insights</small></button>
+ <button type="button" class="nav-tab" data-page="account"><span>账户</span><small>Profile</small></button>
+</nav>
+<section class="app-page active" id="recordPage">
 <div class="layout">
 <main class="panel calendar-panel">
  <div class="toolbar"><div><div class="heading" id="viewHeading">日视图</div><div class="subheading" id="viewSubheading">24小时纵向时间轴</div></div>
@@ -126,18 +242,64 @@ button,input,select{font:inherit}button{cursor:pointer}
 <aside class="panel sidebar" id="sidebar">
  <section class="sidebar-section"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px"><h3 style="margin:0">时间分类 · 当前日期</h3><button class="btn" type="button" id="manageCategoriesBtn" style="padding:6px 9px;font-size:11px">管理分类</button></div><div class="category-list" id="categoryList"></div></section>
  <section class="sidebar-section"><h3>时间画像</h3>
-  <div class="period-tabs" id="periodTabs"><button type="button" class="active" data-days="3">3天</button><button type="button" data-days="7">7天</button><button type="button" data-days="30">1个月</button><button type="button" data-days="180">半年</button></div>
+  <div class="period-tabs" id="periodTabs"><button type="button" class="active" data-days="3">3天</button><button type="button" data-days="7">7天</button><button type="button" data-days="30">1个月</button></div>
   <div class="custom-dates"><label>开始日期<input type="date" id="customStart"></label><label>结束日期<input type="date" id="customEnd"></label></div>
-  <div class="profile-total" id="profileTotal">0h</div><div class="muted" id="profileRange">周期记录总时长</div><div class="profile-bars" id="profileBars"></div><div class="analytics-block"><h4 class="analytics-title">时间价值分析</h4><div class="metric-grid" id="timeValueMetrics"></div><div class="analytics-note" id="timeValueNote">按每条记录的时间价值属性统计；同一条记录只计入一次。</div></div><div class="feedback" id="feedback">开始记录时间，这里会逐渐形成你的时间画像。</div>
+  <div class="profile-total" id="profileTotal">0h</div><div class="muted" id="profileRange">周期记录总时长</div><section class="time-structure" aria-label="时间结构">
+   <div class="structure-heading"><h4>时间结构</h4><span>按时间价值查看记录时间构成</span></div>
+   <div class="structure-main"><div class="donut-wrap"><div id="timeValueDonut" class="time-donut"><div class="donut-center"><strong id="donutTotal">0h</strong><span>记录时长</span></div></div></div>
+    <div class="value-legend" id="timeValueLegend"></div></div>
+   <div id="analysisSections" class="analysis-sections"></div>
+   <div class="analytics-note" id="timeValueNote">时间价值按每条记录的实际分配统计，三类合计等于记录总时长。</div>
+  </section><div class="feedback" id="feedback">开始记录时间，这里会逐渐形成你的时间画像。</div>
   <div class="analytics-block"><h4 class="analytics-title">使用时间趋势</h4><div class="trend-chart" id="trendChart"></div><div class="analytics-note" id="trendNote">按天查看记录时长。</div></div>
   <div class="analytics-block"><h4 class="analytics-title">行为反馈</h4><div class="insight-list" id="behaviorInsights"><div class="insight-item">记录积累后，这里会呈现你的行为特点。</div></div></div>
-  <div class="analytics-block"><h4 class="analytics-title">深度分析</h4><div class="metric-grid" id="deepMetrics"></div><div class="analytics-note" id="deepNote">分析记录时长、活跃天数和常见活动时段。</div></div>
   <div class="analytics-block"><h4 class="analytics-title">习惯变化</h4><div id="habitChanges"><div class="insight-item">持续记录后，可以比较周期前后变化。</div></div></div>
 
-  <div class="footnote">分类统计按标签分别计入，同一活动可同时计入多个分类，因此分类时长之和可能大于实际记录总时长。反馈仅基于已记录的数据。</div>
+  <div class="footnote">时间结构按互斥的时间价值分配计算；分类时长为标签累计，同一活动可同时属于多个分类，因此不同分类时长不可直接相加。</div>
  </section>
 </aside>
-</div></div>
+</div>
+</section>
+<section class="app-page" id="analysisPage">
+ <div class="analysis-page-head"><div class="heading">时间分析</div><div class="subheading">从记录中看见自己的时间结构与行为变化</div></div>
+ <div class="panel analysis-panel" id="analysisPanel"></div>
+</section>
+<section class="app-page" id="accountPage">
+ <div class="account-grid">
+  <section class="panel account-card">
+   <div class="account-title">个人档案</div><p class="account-intro">让 TIMEPRINT 逐渐理解你在意什么、正在走向哪里。</p>
+   <div class="field"><label for="profileName">昵称（可选）</label><input id="profileName" maxlength="40" placeholder="怎么称呼你"></div>
+   <div class="field"><label for="profileBackground">个人背景</label><textarea id="profileBackground" rows="4" maxlength="1200" placeholder="例如：目前的工作、生活阶段、重要经历……"></textarea></div>
+   <div class="field"><label for="profileValues">个人价值观</label><textarea id="profileValues" rows="3" maxlength="800" placeholder="什么对你来说最重要？"></textarea></div>
+   <div class="field"><label for="profileIdentity">希望成为怎样的人</label><textarea id="profileIdentity" rows="3" maxlength="800" placeholder="描述你希望逐渐成为的自己"></textarea></div>
+   <div class="field"><label for="profileStyle">希望 AI 如何与你沟通</label><select id="profileStyle"><option value="客观、深入、尊重">客观、深入、尊重</option><option value="直接、简洁、有行动建议">直接、简洁、有行动建议</option><option value="温和、鼓励、善于提问">温和、鼓励、善于提问</option></select></div>
+   <button class="btn primary" id="saveProfileBtn" type="button">保存个人档案</button>
+  </section>
+  <section class="panel account-card">
+   <div class="account-title">个人目标</div><p class="account-intro">目标不是 KPI，而是帮助你判断时间投入是否靠近自己想要的生活。</p>
+   <div class="goal-form"><div class="field"><label for="goalName">目标名称</label><input id="goalName" maxlength="80" placeholder="例如：提升英语口语"></div>
+    <div class="goal-form-row"><div class="field"><label for="goalHours">每周目标投入（小时）</label><input id="goalHours" type="number" min="0" max="168" step="0.5" value="5"></div>
+    <div class="field"><label for="goalPriority">优先级</label><select id="goalPriority"><option value="1">高</option><option value="2" selected>中</option><option value="3">低</option></select></div></div>
+    <button class="btn primary" id="addGoalBtn" type="button">＋ 添加目标</button>
+   </div><div class="goal-list" id="goalList"><div class="empty-state">还没有目标，添加一个你正在努力的方向吧。</div></div>
+  </section>
+  <section class="panel account-card">
+   <div class="account-title">每周反思</div><p class="account-intro">记录时间之外，也记录你对生活的理解。经你确认的内容可以成为长期记忆。</p>
+   <div class="field"><label for="reflectionText">本周想留下的反思</label><textarea id="reflectionText" rows="4" maxlength="1600" placeholder="这周有什么值得记住？什么让你有能量，什么需要调整？"></textarea></div>
+   <button class="btn primary" id="saveReflectionBtn" type="button">保存反思</button><div class="reflection-list" id="reflectionList"></div>
+  </section>
+  <section class="panel account-card">
+   <div class="account-title">AI 成长报告</div><p class="account-intro">周报从三种视角理解你；月报对比最近四周。AI 接口配置完成后即可生成。</p>
+   <div class="ai-role-list">
+    <div><b>镜子 · Mirror</b><span>客观呈现时间分布、行为模式和变化。</span></div>
+    <div><b>成长教练 · Coach</b><span>结合个人目标，发现差距并提出可执行建议。</span></div>
+    <div><b>长期伙伴 · Companion</b><span>结合个人档案与历史反思，理解长期变化。</span></div>
+   </div>
+   <div class="report-actions"><button class="btn primary" id="weeklyReportBtn" type="button">生成 AI 周报</button><button class="btn" id="monthlyReportBtn" type="button">生成月度报告</button></div>
+   <div class="report-status" id="reportStatus">AI 服务尚未连接。当前先保存个人资料、目标与反思；接入安全后端后启用生成。</div><div id="reportHistory" class="report-history"></div>
+  </section>
+ </div>
+</section>
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><h2 id="modalHeading">添加时间记录</h2><div class="form-grid">
 <div class="field full"><label for="activityName">活动名称</label><input id="activityName" maxlength="60" placeholder="例如：英语学习、客户会议"></div>
 <div class="field full"><label>分类（可多选）</label><div id="categoryOptions" class="category-options"></div><div class="category-help">同一段时间可以属于多个分类，例如「通勤 + 学习」。</div></div><div class="field full" id="allocationPanel" style="display:none"></div><div class="field"><label for="activityStartDate">开始日期</label><input type="date" id="activityStartDate"></div>
@@ -178,17 +340,46 @@ button,input,select{font:inherit}button{cursor:pointer}
 <script>
 (function(){
 "use strict";
+/*
+ * TIMEPRINT one-time test-data reset.
+ * Removes only TIMEPRINT-owned localStorage entries; unrelated site/browser data is untouched.
+ * The marker prevents wiping newly entered user data on subsequent launches.
+ */
+const TIMEPRINT_RESET_MARKER = "timeprint_test_data_cleared_v1";
+if (localStorage.getItem(TIMEPRINT_RESET_MARKER) !== "1") {
+  [
+    "timeprint_records_v1",
+    "timeprint_profile_v1",
+    "timeprint_goals_v1",
+    "timeprint_reflections_v1",
+    "timeprint_reports_v1",
+    "timeprint_categories_v1",
+    "timeprint_focus_categories_v1"
+  ].forEach(key => localStorage.removeItem(key));
+  localStorage.setItem(TIMEPRINT_RESET_MARKER, "1");
+}
+const REFLECTION_QUESTIONS = ["这段时间，你最满意的一次时间安排是什么？为什么？", "最近哪件事占用了时间，却没有给你带来相应价值？", "如果下周只能为一个目标多留出两小时，你会选什么？", "你最近把时间花在了真正重要的事情上吗？", "哪一种活动结束后，你通常会觉得更有能量？", "哪一种活动最容易让你不知不觉花掉很多时间？", "最近有没有一件重要的事，被琐碎事务挤到了后面？", "你希望下周重复本周的哪一个时间安排？", "你希望下周减少哪一种不必要的时间消耗？", "最近一次让你觉得时间过得很值得的经历是什么？", "你现在的时间安排，和你想成为的人一致吗？", "你有没有把太多时间花在紧急、却不重要的事情上？", "哪件事值得你提前安排时间，而不是等有空再做？", "最近你有没有为自己留出真正放松、不被打扰的时间？", "你最想保护的一段个人时间是什么时候？", "哪些事情可以做得更简单，从而节省时间？", "最近有什么事情其实可以拒绝，却因为习惯而答应了？", "你是否给最重要的目标安排了固定时间？", "如果重新安排过去一周，你最想改变哪一天？", "最近哪一种时间投入最接近你的长期目标？", "你是否把休息当成计划的一部分，而不是完成任务后的奖励？", "哪一种活动让你感觉自己正在稳步成长？", "最近有没有因为拖延，让一件小事占据了更多时间？", "你通常在一天中的哪个时段最专注？有好好利用它吗？", "哪些时间段最容易被手机或临时消息打断？", "你希望把哪件事从‘有空再做’变成固定习惯？", "最近有没有一项投入，结果暂时看不见，但仍值得坚持？", "你是否给社交、独处和工作留出了合适的空间？", "哪一类事情最值得你减少切换和中断？", "最近你有没有为了效率牺牲了必要的休息？", "你最希望增加的是时间数量，还是时间的专注质量？", "你做的哪些事情，其实并不需要亲自完成？", "最近一次感到忙碌却没有进展，发生在什么情境？", "什么事情值得你在下周开始前就安排进日历？", "你是否给长期重要、短期不紧急的事情留出了位置？", "最近有没有一段时间，让你感到生活节奏刚刚好？", "你希望减少哪一种重复性、低价值的时间消耗？", "你是否清楚自己每天最容易在哪个环节分心？", "哪件事如果每天只投入二十分钟，长期会产生明显变化？", "你现在的时间分配，反映了你真正重视的事情吗？", "最近你最想感谢自己投入时间做了什么？", "哪件事让你感觉在主动选择生活，而不是被事情推着走？", "你有没有把太多时间用于准备，却迟迟没有开始行动？", "你最需要建立的一个时间边界是什么？", "最近有没有什么值得停止、委托或自动化的事情？", "你是否为重要任务预留了缓冲时间？", "哪一种投入让你获得了超出时间成本的长期收益？", "你是否在不同目标之间分配得过于分散？", "如果本周只保留三项重点，你会保留哪三项？", "最近有没有一件事，做完后你发现其实没有那么重要？", "你最想把哪段碎片时间转化为更有意义的时间？", "你是否给自己留出了不带目的的探索时间？", "最近的睡眠和休息，是否支持你想要的生活节奏？", "你有没有为了看起来很忙，而忽略真正重要的进展？", "哪一种活动最容易让你进入心流状态？", "你最近是否有意识地安排与重要的人相处？", "你最想减少的是某种活动，还是它发生的频率？", "哪一项长期目标最近得到的时间支持最少？", "你是否把最清醒的时段留给了最重要的事情？", "最近有没有因为计划过满，导致执行质量下降？", "什么事情可以从每周做一次，调整为更稳定的小步行动？", "你愿意为哪一个目标连续投入四周，观察变化？", "最近你有没有给自己安排一段完全不需要产出的时间？", "你觉得当前最需要调整的是开始时间、持续时间，还是结束时间？", "哪些事情值得集中处理，而不是分散到整天？", "最近有没有因为频繁切换任务而感到疲惫？", "你是否为运动、健康和身体维护留出了稳定时间？", "你希望自己的普通工作日呈现怎样的节奏？", "哪一个习惯正在悄悄改善你的生活？", "最近哪一项投入只是看起来重要，实际效果却不明显？", "如果把一项活动的时间减少一半，生活会受到什么影响？", "你是否愿意为真正重要的事情腾出空间，即使需要放弃一些选择？", "最近有没有一段时间被低估了，但其实对你很重要？", "你是否给创造、思考和深度工作留出了连续时间？", "哪一种活动适合设定明确的结束时间？", "你最容易在哪种情绪或情境下偏离原本计划？", "最近有没有因为害怕做不好，而迟迟没有投入时间？", "你是否把目标拆成了足够小、容易开始的行动？", "哪一个目标值得你在下周减少其他事情来支持它？", "你希望一个月后的自己，感谢现在的你做了什么？", "你最近的时间投入中，哪些来自主动选择，哪些来自惯性？", "有没有一件事，你可以少做一点，却不会失去真正重要的价值？", "你是否给意外情况留出了足够弹性？", "最近你最想恢复的一个好习惯是什么？", "你希望把哪一项投入从偶尔发生变成稳定发生？", "什么事情最值得你在开始前先明确完成标准？", "你最近有没有把注意力放在可控的事情上？", "哪一项活动值得你记录得更准确，以便看清真实情况？", "你是否在某个目标上投入很多时间，却缺少阶段性复盘？", "最近有没有一件小事，持续改善了你的日常体验？", "你最想让哪一种时间投入变得更有质量？", "如果下周少安排一件事，你会选择哪一件？", "你希望把更多时间留给自己、他人，还是长期目标？", "最近有没有什么事情提醒你，时间并不需要全部被填满？", "你是否愿意为一个重要目标设置不被打扰的时间块？", "哪一种活动最值得你从‘被动发生’改为‘主动安排’？", "最近你的时间安排中，最需要被看见的变化是什么？", "如果不考虑别人的期待，你最想怎样使用下周的时间？", "你希望四周后的时间结构出现什么具体变化？", "此刻最值得你认真投入的一件事是什么？"];
+const SESSION_REFLECTION_QUESTION = REFLECTION_QUESTIONS[Math.floor(Math.random()*REFLECTION_QUESTIONS.length)];
+
 const DEFAULT_CATEGORIES=[
- ["工作","#279b83","Maintenance"],["学习","#8b73b5","Investment"],["运动","#d66c67","Investment"],
- ["生活","#d99a43","Maintenance"],["娱乐","#4e83c4","Consumption"],["爱好","#2f9d91","Consumption"],
- ["社交","#c16d9b","Consumption"],["睡眠","#66758f","Maintenance"],["通勤","#7c9299","Maintenance"],
- ["垃圾时间","#f0c343","Consumption"]
+ ["工作","#279b83","Maintenance","focus","focus"],["学习","#8b73b5","Investment","focus","focus"],["运动","#d66c67","Investment","focus","focus"],
+ ["生活","#d99a43","Maintenance","basic","life"],["娱乐","#4e83c4","Consumption","focus","focus"],["爱好","#2f9d91","Consumption","focus","focus"],
+ ["社交","#c16d9b","Consumption","focus","focus"],["睡眠","#66758f","Maintenance","basic","life"],["通勤","#7c9299","Maintenance","basic","life"],
+ ["垃圾时间","#f0c343","Consumption","other","other"]
 ];
 const TIME_VALUES=[["Consumption","消费型"],["Maintenance","维持型"],["Investment","投资型"]];
 const CATEGORY_STORAGE_KEY="timeprint_categories_v1";
-let CATEGORIES=DEFAULT_CATEGORIES.map(x=>x.slice());
+const DEFAULT_ANALYSIS_SECTIONS=[{id:"focus",name:"重点投入",ranked:true}];
+let ANALYSIS_SECTIONS=DEFAULT_ANALYSIS_SECTIONS.map(x=>({...x}));
+function saveAnalysisSections(){} 
+
+let CATEGORIES=DEFAULT_CATEGORIES.map(x=>[x[0],x[1],x[2]]);
 try{const saved=JSON.parse(localStorage.getItem(CATEGORY_STORAGE_KEY)||"null");if(Array.isArray(saved)&&saved.length)CATEGORIES=saved.filter(x=>Array.isArray(x)&&x.length>=3&&x[0]).map(x=>[String(x[0]),String(x[1]||"#87929e"),TIME_VALUES.some(v=>v[0]===x[2])?x[2]:"Maintenance"]);}catch(e){}
 const saveCategories=()=>localStorage.setItem(CATEGORY_STORAGE_KEY,JSON.stringify(CATEGORIES));
+const FOCUS_CATEGORY_STORAGE_KEY="timeprint_focus_categories_v1";
+let FOCUS_CATEGORY_NAMES;
+try{const savedFocus=JSON.parse(localStorage.getItem(FOCUS_CATEGORY_STORAGE_KEY)||"null");FOCUS_CATEGORY_NAMES=Array.isArray(savedFocus)?savedFocus.filter(x=>typeof x==="string") : CATEGORIES.map(c=>c[0]);}catch(e){FOCUS_CATEGORY_NAMES=CATEGORIES.map(c=>c[0]);}
+function saveFocusCategories(){localStorage.setItem(FOCUS_CATEGORY_STORAGE_KEY,JSON.stringify(FOCUS_CATEGORY_NAMES));}
 const timeValueOf=r=>{
  const names=Array.isArray(r.categories)?r.categories:(r.category?[r.category]:[]);
  const found=CATEGORIES.find(c=>names.includes(c[0]));
@@ -338,67 +529,147 @@ function renderTrend(items,start,end){
  $("trendNote").textContent=`${vals.filter(x=>x.h>0).length}/${vals.length}天有记录；日均记录 ${fmt(vals.reduce((s,x)=>s+x.h,0)/Math.max(1,vals.length))} 小时。${count>7?"图表展示最近7天。":""}`;
 }
 
-function renderBehavior(items,total,days,totals){
- if(!items.length){$("behaviorInsights").innerHTML='<div class="insight-item">目前还没有记录。先连续记录几天，反馈才有参考价值。</div>';return;}
+function renderBehavior(items,total,days,totals,start,end){
+ const box=$("behaviorInsights");
+ if(!box)return;
  const segments=segmentRecords(items,start,end);
- const active=new Set(segments.map(r=>r.date)).size,trash=totals["垃圾时间"]||0,study=totals["学习"]||0,work=totals["工作"]||0,sleep=totals["睡眠"]||0;
- const a=[`所选周期内有 <b>${active}/${days} 天</b>留下记录，记录覆盖率约 <b>${pct(active,days).toFixed(0)}%</b>。`];
- if(trash)a.push(`“垃圾时间”标签累计 <b>${fmt(trash)} 小时</b>。可以留意它集中出现的时段和触发情境，不必急于自责。`);
- if(study)a.push(`学习标签累计 <b>${fmt(study)} 小时</b>，平均每天约 <b>${fmt(study/days)} 小时</b>。`);
- if(total&&work/total>.45)a.push("工作记录占比较高。可以同时记录休息和生活活动，观察是否有恢复时间。");
- if(!sleep)a.push("没有睡眠记录，因此暂时无法评估作息或睡眠时长。");
- $("behaviorInsights").innerHTML=a.map(x=>`<div class="insight-item">${x}</div>`).join("");
+ const activeDates=[...new Set(segments.map(r=>r.date))].sort();
+ if(!segments.length){
+  box.innerHTML='<div class="insight-item">这个周期内，所选重点投入分类还没有记录。可以先记录几天，再回来观察你的投入节奏。</div>';
+  return;
+ }
+ const perDay={};
+ activeDates.forEach(d=>perDay[d]=0);
+ segments.forEach(r=>{perDay[r.date]=(perDay[r.date]||0)+hoursOf(r);});
+ const activeCount=activeDates.length;
+ const avg=total/Math.max(1,activeCount);
+ const values=Object.values(perDay);
+ const maxDay=Math.max(...values),minDay=Math.min(...values);
+ const top=Object.entries(totals).sort((a,b)=>b[1]-a[1])[0];
+ const sumCategoryHours=Object.values(totals).reduce((s,v)=>s+v,0);
+ const concentration=sumCategoryHours?top[1]/sumCategoryHours:0;
+ const insights=[];
+ insights.push(`在你选择的重点投入分类中，共有 <b>${activeCount} 天</b>留下记录，累计 <b>${fmt(total)} 小时</b>；按有记录的日期计算，平均每天 <b>${fmt(avg)} 小时</b>。未记录的日期不视为零投入。`);
+ if(top){
+  insights.push(`目前投入最集中的分类是 <b>${escapeHTML(top[0])}</b>，累计 ${fmt(top[1])} 小时。它占所选分类标签时长的 ${Math.round(concentration*100)}%。如果这是你有意安排的优先事项，这种集中可能是优势；如果不是，可以检查是否挤压了其他目标。`);
+ }
+ if(activeCount>=3){
+  const spread=maxDay-minDay;
+  insights.push(`有记录日期中，单日投入从 ${fmt(minDay)} 到 ${fmt(maxDay)} 小时，最大差距 ${fmt(spread)} 小时。可以留意高投入日与低投入日分别发生了什么，而不必追求每天完全平均。`);
+ }else{
+  insights.push(`目前只有 ${activeCount} 个有记录日期，样本还不足以判断你的日常节奏是否稳定。再积累至少 3 个不同日期的记录，会更容易识别规律。`);
+ }
+ const ranked=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+ if(ranked.length>=2){
+  const second=ranked[1];
+  insights.push(`第二投入分类是 <b>${escapeHTML(second[0])}</b>（${fmt(second[1])} 小时）。你可以问自己：第一与第二的投入差距，是来自主动选择，还是时间被工作/临时事务带走？`);
+ }
+ box.innerHTML=insights.map(x=>`<div class="insight-item">${x}</div>`).join("");
 }
 
-function renderDeep(items,total,days,start,end){
- const segments=segmentRecords(items,start,end);
- const active=new Set(segments.map(r=>r.date)).size,peak={},longest=items.reduce((m,r)=>Math.max(m,recordRangeMs(r,start,end)/3600000),0);
- let avgStart=0;segments.forEach(r=>{avgStart+=minutes(r.start);const mid=Math.floor((minutes(r.start)+minutes(r.end))/2/60);peak[mid]=(peak[mid]||0)+1;});
- avgStart=segments.length?avgStart/segments.length:0;const common=Object.entries(peak).sort((a,b)=>b[1]-a[1])[0];
- const time=segments.length?String(Math.floor(avgStart/60)).padStart(2,"0")+":"+String(Math.round(avgStart%60)).padStart(2,"0"):"—";
- $("deepMetrics").innerHTML=`<div class="metric-card"><span>日均记录</span><strong>${fmt(total/days)}h</strong></div><div class="metric-card"><span>活跃记录天数</span><strong>${active}/${days}</strong></div><div class="metric-card"><span>单条最长记录</span><strong>${fmt(longest)}h</strong></div><div class="metric-card"><span>平均开始时间</span><strong>${time}</strong></div>`;
- $("deepNote").textContent=items.length?`记录最常出现的时段约为 ${common?String(common[0]).padStart(2,"0")+":00":"—"} 附近（按每日记录片段中点统计）。这里只分析已记录活动，不推断未记录时间。`:"添加记录后，这里会显示深度分析。";
-}
 
-function renderHabit(items,start,end,days){
- if(items.length<2||days<2){$("habitChanges").innerHTML='<div class="insight-item">至少需要两天记录，才能初步比较习惯变化。</div>';return;}
- const split=addDays(start,Math.floor(days/2)),firstEnd=addDays(split,-1);
- const firstSeg=segmentRecords(items,start,firstEnd),secondSeg=segmentRecords(items,split,end);
- if(!firstSeg.length||!secondSeg.length){$("habitChanges").innerHTML='<div class="insight-item">记录目前集中在周期的一侧。继续记录，覆盖前后两个阶段后即可比较。</div>';return;}
- const d1=Math.max(1,daysBetween(start,firstEnd)),d2=Math.max(1,daysBetween(split,end));
- const names=[...new Set([...firstSeg,...secondSeg].flatMap(categoriesOf))],rows=names.map(name=>{
-  const x=firstSeg.filter(r=>categoriesOf(r).includes(name)).reduce((s,r)=>s+hoursOf(r),0)/d1;
-  const y=secondSeg.filter(r=>categoriesOf(r).includes(name)).reduce((s,r)=>s+hoursOf(r),0)/d2,diff=y-x;
-  const label=Math.abs(diff)<.05?"基本持平":diff>0?"增加":"减少",cls=Math.abs(diff)<.05?"change-flat":diff>0?"change-up":"change-down";
-  return `<div class="change-row"><span>${name} · ${label}</span><b class="${cls}">${diff>0?"+":""}${fmt(diff)}h/天</b></div>`;
- });
- $("habitChanges").innerHTML=rows.join("")||'<div class="insight-item">前后阶段暂无可比较的分类记录。</div>';
+function renderHabit(items,start,end,days,selectedNames){
+ const box=$("habitChanges");
+ if(!box)return;
+ const segments=segmentRecords(items,start,end);
+ const split=addDays(start,Math.floor(days/2));
+ const firstSeg=segments.filter(r=>fromISO(r.date)<split);
+ const secondSeg=segments.filter(r=>fromISO(r.date)>=split);
+ const firstDays=[...new Set(firstSeg.map(r=>r.date))];
+ const secondDays=[...new Set(secondSeg.map(r=>r.date))];
+ if(firstDays.length<2||secondDays.length<2){
+  box.innerHTML=`<div class="insight-item">习惯变化暂时还不能可靠比较：周期前半段有 ${firstDays.length} 个记录日，后半段有 ${secondDays.length} 个记录日。建议两个阶段各至少记录 2 个不同日期；没有记录的日期不会被当作零投入。</div>`;
+  return;
+ }
+ const names=[...selectedNames].filter(name=>segments.some(r=>categoriesOf(r).includes(name)));
+ if(!names.length){
+  box.innerHTML='<div class="insight-item">当前选择的重点投入分类还没有足够记录，无法比较变化。</div>';
+  return;
+ }
+ const rows=names.map(name=>{
+  const x=firstSeg.filter(r=>categoriesOf(r).includes(name)).reduce((s,r)=>s+hoursOf(r),0)/firstDays.length;
+  const y=secondSeg.filter(r=>categoriesOf(r).includes(name)).reduce((s,r)=>s+hoursOf(r),0)/secondDays.length;
+  const diff=y-x;
+  const label=Math.abs(diff)<0.05?"基本持平":diff>0?"增加":"减少";
+  const cls=Math.abs(diff)<0.05?"change-flat":diff>0?"change-up":"change-down";
+  return {name,x,y,diff,label,cls};
+ }).sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff));
+ const changed=rows.filter(r=>Math.abs(r.diff)>=0.05);
+ const intro=changed.length
+  ?`对比周期前后两个阶段（各按有记录日期计算），变化最明显的是 <b>${escapeHTML(changed[0].name)}</b>：从 ${fmt(changed[0].x)} 小时/记录日变为 ${fmt(changed[0].y)} 小时/记录日。`
+  :`目前各重点投入分类在周期前后两个阶段的日均投入大致持平。稳定本身也是一种变化，关键是看它是否符合你的目标。`;
+ box.innerHTML=`<div class="insight-item">${intro}</div>`+rows.map(r=>`<div class="change-row"><span>${escapeHTML(r.name)} · ${r.label}</span><b class="${r.cls}">${r.diff>0?"+":""}${fmt(r.diff)}h/记录日</b></div>`).join("")+
+ `<div class="analytics-note">比较依据：前半段 ${firstDays.length} 个有记录日期，后半段 ${secondDays.length} 个有记录日期。这里只比较已记录日期的平均投入，不把空白日期当作零。</div>`;
 }
 
 function renderProfile(){
  let start,end;
- if(useCustom){start=fromISO($("customStart").value||selectedDate);end=fromISO($("customEnd").value||selectedDate);}
- else{end=fromISO(selectedDate);start=addDays(end,-activePeriod+1);}
- if(start>end){$("profileTotal").textContent="—";$("profileRange").textContent="日期范围无效";$("profileBars").innerHTML="";$("feedback").textContent="开始日期不能晚于结束日期。";return;}
- const items=records.filter(r=>recordRangeMs(r,start,end)>0),segments=segmentRecords(items,start,end),totals={};let total=0;
- segments.forEach(r=>{const h=hoursOf(r);total+=h;categoriesOf(r).forEach(n=>totals[n]=(totals[n]||0)+h);});
- const days=daysBetween(start,end);
- $("profileTotal").textContent=fmt(total)+"h";$("profileRange").textContent=`${toISO(start)} 至 ${toISO(end)} · ${items.length}条记录`;
- $("profileBars").innerHTML=Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([n,h])=>`<div class="profile-row"><div class="profile-row-head"><span>${n}</span><b>${fmt(h)}h · ${pct(h,total).toFixed(0)}%*</b></div><div class="profile-bar"><span style="width:${Math.min(100,pct(h,total))}%;background:${colorOf(n)}"></span></div></div>`).join("");
-  // Each record contributes once to exactly one time-value bucket, regardless of multi-select activity tags.
-  const valueTotals={"Consumption":0,"Maintenance":0,"Investment":0};
-  segments.forEach(r=>{
-   const fullHours=recordHours(r),segmentHours=hoursOf(r),ratio=fullHours>0?segmentHours/fullHours:0;
-   const alloc=r.timeAllocation&&typeof r.timeAllocation==="object"?r.timeAllocation:null;
-   if(alloc){TIME_VALUES.forEach(([key])=>{valueTotals[key]+=(Math.max(0,Number(alloc[key])||0)/60)*ratio;});}
-   else{valueTotals[timeValueOf(r)]+=segmentHours;}
-  });
-  $("timeValueMetrics").innerHTML=TIME_VALUES.map(([key,label])=>`<div class="metric-card"><span>${key} · ${label}</span><strong>${fmt(valueTotals[key])}h</strong><span>${pct(valueTotals[key],total).toFixed(0)}% of recorded time</span></div>`).join("");
-  $("timeValueNote").textContent=`${toISO(start)} 至 ${toISO(end)}：维持生活 ${fmt(valueTotals.Maintenance)} 小时；消费型时间 ${fmt(valueTotals.Consumption)} 小时；投资未来 ${fmt(valueTotals.Investment)} 小时。每条记录按分配分钟数统计，不会重复计算；跨天记录按各日实际时长比例拆分。旧记录沿用原有时间价值归类。`;
+ if(useCustom){
+  start=fromISO($("customStart").value||toISO(new Date()));
+  end=fromISO($("customEnd").value||toISO(new Date()));
+ }else{
+  end=fromISO(toISO(new Date()));
+  start=addDays(end,-activePeriod+1);
+  $("customStart").value=toISO(start);
+  $("customEnd").value=toISO(end);
+ }
+ if(start>end){
+  $("profileTotal").textContent="—";
+  $("profileRange").textContent="日期范围无效";
+  $("feedback").textContent="开始日期不能晚于结束日期。";
+  return;
+ }
+ const allItems=records.filter(r=>recordRangeMs(r,start,end)>0);
+ const allSegments=segmentRecords(allItems,start,end);
+ let allTotal=0;
+ allSegments.forEach(r=>allTotal+=hoursOf(r));
 
- if(!items.length)$("feedback").textContent="开始记录时间，这里会逐渐形成你的时间画像。";
- else{const top=Object.entries(totals).sort((a,b)=>b[1]-a[1])[0];let t=`这段时间你记录了 <b>${fmt(total)} 小时</b>，平均每天约 <b>${fmt(total/days)} 小时</b>。按分类标签累计，投入最多的是 <b>${top[0]}</b>（${fmt(top[1])} 小时）。`;if(totals["垃圾时间"])t+=` “垃圾时间”标签累计 <b>${fmt(totals["垃圾时间"])} 小时</b>，可以继续观察它出现的时段。`;t+="<br><br><b>留给你的问题：</b>你最希望增加或减少哪一种时间投入？";$("feedback").innerHTML=t;}
- renderTrend(items,start,end);renderBehavior(items,total,days,start,end);renderDeep(items,total,days,start,end);renderHabit(items,start,end,days);
+ // The time-value donut remains a complete view of all recorded time.
+ const valueTotals={"Consumption":0,"Maintenance":0,"Investment":0};
+ allSegments.forEach(r=>{
+  const fullHours=recordHours(r),segmentHours=hoursOf(r),ratio=fullHours>0?segmentHours/fullHours:0;
+  const alloc=r.timeAllocation&&typeof r.timeAllocation==="object"?r.timeAllocation:null;
+  if(alloc){TIME_VALUES.forEach(([key])=>{valueTotals[key]+=(Math.max(0,Number(alloc[key])||0)/60)*ratio;});}
+  else{valueTotals[timeValueOf(r)]+=segmentHours;}
+ });
+ const valueColors={Consumption:"#d6a24c",Maintenance:"#8198b7",Investment:"#319b88"};
+ const valueLabels={Consumption:"消费型",Maintenance:"维持型",Investment:"投资型"};
+ const valueOrder=["Consumption","Maintenance","Investment"];
+ const valueTotal=valueOrder.reduce((s,k)=>s+valueTotals[k],0);
+ let offset=0;const stops=[];
+ valueOrder.forEach(k=>{const pctValue=valueTotal?valueTotals[k]/valueTotal*100:0;stops.push(`${valueColors[k]} ${offset}% ${offset+pctValue}%`);offset+=pctValue;});
+ $("timeValueDonut").style.background=valueTotal?`conic-gradient(${stops.join(",")})`:"#e7eaf0";
+ $("donutTotal").textContent=fmt(allTotal)+"h";
+ $("timeValueLegend").innerHTML=valueOrder.map(k=>`<div class="value-choice"><i class="value-dot" style="background:${valueColors[k]}"></i><span class="value-choice-main"><b>${valueLabels[k]}</b><small>${allTotal?Math.round(valueTotals[k]/allTotal*100):0}% 的记录时间</small></span><strong>${fmt(valueTotals[k])}h</strong></div>`).join("");
+ renderAnalysisSections();
+ $("timeValueNote").textContent=`${toISO(start)} 至 ${toISO(end)}：维持生活 ${fmt(valueTotals.Maintenance)} 小时；消费型时间 ${fmt(valueTotals.Consumption)} 小时；投资未来 ${fmt(valueTotals.Investment)} 小时。每条记录按分配分钟数统计，不会重复计算；跨天记录按各日实际时长比例拆分。旧记录沿用原有时间价值归类。`;
+
+ // All analytical views below the time-structure donut use the user's Focus selection.
+ const selectedNames=new Set(FOCUS_CATEGORY_NAMES);
+ const items=allItems.filter(r=>categoriesOf(r).some(name=>selectedNames.has(name)));
+ const segments=segmentRecords(items,start,end);
+ const totals={};let total=0;
+ segments.forEach(r=>{
+  const h=hoursOf(r);total+=h;
+  categoriesOf(r).filter(name=>selectedNames.has(name)).forEach(name=>totals[name]=(totals[name]||0)+h);
+ });
+ const days=daysBetween(start,end);
+ $("profileTotal").textContent=fmt(allTotal)+"h";
+ $("profileRange").textContent=`${toISO(start)} 至 ${toISO(end)} · ${allItems.length}条记录`;
+ if(!FOCUS_CATEGORY_NAMES.length){
+  $("feedback").innerHTML=`当前没有选择「重点投入」分类。请点击栏目右侧的「编辑」，选择希望纳入分析的分类。<br><br><b>留给你的问题：</b>${SESSION_REFLECTION_QUESTION}`;
+ }else if(!items.length){
+  $("feedback").innerHTML=`所选重点投入分类在这个周期内还没有记录。<br><br><b>留给你的问题：</b>${SESSION_REFLECTION_QUESTION}`;
+ }else{
+  const top=Object.entries(totals).sort((a,b)=>b[1]-a[1])[0];
+  const rankedTotal=Object.values(totals).reduce((s,v)=>s+v,0);
+  let t=`在你选定的重点投入中，本周期共记录 <b>${fmt(total)} 小时</b>，平均每天约 <b>${fmt(total/days)} 小时</b>。投入最多的是 <b>${escapeHTML(top[0])}</b>（${fmt(top[1])} 小时），占重点投入分类记录时长的 <b>${rankedTotal?Math.round(top[1]/rankedTotal*100):0}%</b>。`;
+  t+=`<br><br><b>留给你的问题：</b>${SESSION_REFLECTION_QUESTION}`;
+  $("feedback").innerHTML=t;
+ }
+ renderTrend(items,start,end);
+ renderBehavior(items,total,days,totals,start,end);
+ renderHabit(items,start,end,days,selectedNames);
 }
 
 function renderCategoryOptions(selected){
@@ -544,9 +815,43 @@ function changeDate(direction){const d=fromISO(selectedDate);if(currentView==="d
 let editingCategoryName=null;
 function renderCategoryManager(){
  $("categoryManagerList").innerHTML=CATEGORIES.map(([name,color,value])=>`<div class="category-row" style="padding:8px 10px;border:1px solid var(--line);border-radius:9px">
-  <span class="category-name"><i class="swatch" style="background:${color}"></i><span><b>${escapeHTML(name)}</b><small style="display:block;color:#87929e">${TIME_VALUES.find(x=>x[0]===value)?.[1]||"维持型"} · ${value}</small></span></span>
+  <span class="category-name"><i class="swatch" style="background:${color}"></i><span><b>${escapeHTML(name)}</b><small style="display:block;color:#87929e">${TIME_VALUES.find(x=>x[0]===value)?.[1]||"维持型"}</small></span></span>
   <span style="display:flex;gap:6px"><button class="btn" type="button" data-edit-category="${escapeHTML(name)}" style="padding:5px 8px;font-size:11px">编辑</button><button class="btn" type="button" data-delete-category="${escapeHTML(name)}" style="padding:5px 8px;font-size:11px;color:#b34b4b">删除</button></span>
  </div>`).join("");
+}
+
+
+let focusCategoryEditorOpen=false;
+function renderAnalysisSections(){
+ const box=$("analysisSections");if(!box)return;
+ const start=fromISO($("customStart").value||toISO(new Date()));
+ const end=fromISO($("customEnd").value||toISO(new Date()));
+ const focusCats=CATEGORIES.filter(c=>FOCUS_CATEGORY_NAMES.includes(c[0]));
+ const ranked=focusCats.map(c=>({c,h:records.filter(r=>recordRangeMs(r,start,end)>0&&categoriesOf(r).includes(c[0])).reduce((s,r)=>s+hoursOf(r),0)})).sort((a,b)=>b.h-a.h);
+ box.innerHTML=`<section class="analysis-section">
+  <div class="analysis-section-head">
+   <div class="analysis-section-title-wrap"><b>重点投入</b><small>参与投入排名</small></div>
+   <div class="analysis-section-actions"><button class="btn" type="button" id="editFocusCategoriesBtn">${focusCategoryEditorOpen?"完成":"编辑"}</button></div>
+  </div>
+  ${focusCategoryEditorOpen?`<div class="focus-category-editor">
+    <p class="category-help">选择哪些时间分类需要纳入「重点投入」。未勾选的分类仍会保留在记录和时间结构统计中，只是不显示在这里的投入排名。</p>
+    <div class="focus-category-options">${CATEGORIES.map(c=>`<label class="focus-category-option"><input type="checkbox" data-focus-category="${escapeHTML(c[0])}" ${FOCUS_CATEGORY_NAMES.includes(c[0])?"checked":""}><span class="swatch" style="background:${c[1]}"></span><span>${escapeHTML(c[0])}</span></label>`).join("")}</div>
+    <div class="section-form-actions"><button class="btn" type="button" id="cancelFocusCategoriesBtn">取消</button><button class="btn primary" type="button" id="saveFocusCategoriesBtn">保存选择</button></div>
+   </div>`:`<div class="analysis-section-chips">${ranked.map(({c,h})=>`<span class="analysis-section-chip">${escapeHTML(c[0])}<small>${fmt(h)}h</small></span>`).join("")||'<span class="analytics-note">尚未选择纳入重点投入的分类，点击「编辑」进行选择。</span>'}</div>`}
+ </section>`;
+}
+function handleFocusCategoryActions(e){
+ if(e.target.closest("#editFocusCategoriesBtn")){focusCategoryEditorOpen=!focusCategoryEditorOpen;renderAnalysisSections();return;}
+ if(e.target.closest("#cancelFocusCategoriesBtn")){focusCategoryEditorOpen=false;renderAnalysisSections();return;}
+ if(e.target.closest("#saveFocusCategoriesBtn")){
+  FOCUS_CATEGORY_NAMES=Array.from(boxFocusCheckedNames());
+  saveFocusCategories();focusCategoryEditorOpen=false;renderAnalysisSections();showToast("重点投入分类已更新");return;
+ }
+}
+function boxFocusCheckedNames(){
+ return document.querySelectorAll('#analysisSections input[data-focus-category]:checked').length
+  ?Array.from(document.querySelectorAll('#analysisSections input[data-focus-category]:checked')).map(el=>el.dataset.focusCategory)
+  :[];
 }
 function resetCategoryForm(){
  editingCategoryName=null;$("categoryNameInput").value="";$("categoryColorInput").value="#2f9d91";$("categoryValueInput").value="Investment";$("saveCategoryBtn").textContent="保存分类";
@@ -560,7 +865,11 @@ function saveCategoryDefinition(){
  if(editingCategoryName){
   const oldName=editingCategoryName;
   CATEGORIES=CATEGORIES.map(c=>c[0]===oldName?[name,color,value]:c);
-  if(oldName!==name)records=records.map(r=>({...r,categories:(r.categories||[]).map(x=>x===oldName?name:x)}));
+  if(oldName!==name){
+   records=records.map(r=>({...r,categories:(r.categories||[]).map(x=>x===oldName?name:x)}));
+   FOCUS_CATEGORY_NAMES=FOCUS_CATEGORY_NAMES.map(x=>x===oldName?name:x);
+   saveFocusCategories();
+  }
  }else CATEGORIES.push([name,color,value]);
  saveCategories();saveData();renderCategoryManager();resetCategoryForm();render();showToast("分类已保存");
 }
@@ -570,10 +879,11 @@ $("manageCategoriesBtn").addEventListener("click",openCategoryManager);
 $("closeCategoryManagerBtn").addEventListener("click",()=>$("categoryManagerBackdrop").classList.remove("open"));
 $("resetCategoryFormBtn").addEventListener("click",resetCategoryForm);
 $("saveCategoryBtn").addEventListener("click",saveCategoryDefinition);
+$("analysisSections").addEventListener("click",handleFocusCategoryActions);
 $("categoryManagerList").addEventListener("click",e=>{
  const edit=e.target.closest("[data-edit-category]"),del=e.target.closest("[data-delete-category]");
  if(edit){const c=CATEGORIES.find(x=>x[0]===edit.dataset.editCategory);if(!c)return;editingCategoryName=c[0];$("categoryNameInput").value=c[0];$("categoryColorInput").value=c[1];$("categoryValueInput").value=c[2];$("saveCategoryBtn").textContent="更新分类";}
- if(del){const name=del.dataset.deleteCategory;if(!window.confirm(`确定删除「${name}」分类吗？已有记录中的该标签也会移除。`))return;CATEGORIES=CATEGORIES.filter(c=>c[0]!==name);records=records.map(r=>({...r,categories:(r.categories||[]).filter(x=>x!==name)}));saveCategories();saveData();renderCategoryManager();render();showToast("分类已删除");}
+ if(del){const name=del.dataset.deleteCategory;if(!window.confirm(`确定删除「${name}」分类吗？已有记录中的该标签也会移除。`))return;CATEGORIES=CATEGORIES.filter(c=>c[0]!==name);FOCUS_CATEGORY_NAMES=FOCUS_CATEGORY_NAMES.filter(x=>x!==name);saveFocusCategories();records=records.map(r=>({...r,categories:(r.categories||[]).filter(x=>x!==name)}));saveCategories();saveData();renderCategoryManager();render();showToast("分类已删除");}
 });
 $("categoryManagerBackdrop").addEventListener("click",e=>{if(e.target===$("categoryManagerBackdrop"))$("categoryManagerBackdrop").classList.remove("open");});
 $("viewSwitch").addEventListener("click",e=>{const b=e.target.closest("button[data-view]");if(!b)return;currentView=b.dataset.view;render();});
@@ -600,6 +910,77 @@ $("saveBtn").addEventListener("click",saveRecord);$("cancelBtn").addEventListene
 $("deleteBtn").addEventListener("click",()=>{if(editingId!==null&&window.confirm("确定删除这条记录吗？")){records=records.filter(r=>String(r.id)!==String(editingId));saveData();closeModal();render();showToast("记录已删除");}});
 $("modalBackdrop").addEventListener("click",e=>{if(e.target===$("modalBackdrop"))closeModal();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&$("modalBackdrop").classList.contains("open"))saveRecord();});
+
+
+
+const PROFILE_KEY="timeprint_profile_v1",GOALS_KEY="timeprint_goals_v1",REFLECTIONS_KEY="timeprint_reflections_v1",REPORTS_KEY="timeprint_reports_v1";
+const readStore=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||"null")??fallback;}catch(e){return fallback;}};
+const persist=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){showToast("浏览器存储空间不足，未能保存");return false;}};
+let profile=readStore(PROFILE_KEY,{name:"",background:"",values:"",identity:"",style:"客观、深入、尊重"});
+let goals=readStore(GOALS_KEY,[]),reflections=readStore(REFLECTIONS_KEY,[]),reportHistory=readStore(REPORTS_KEY,[]);
+function ensureRecordCategoryPanel(){
+ const side=$("sidebar");
+ const layout=document.querySelector("#recordPage .layout");
+ if(!side||!layout)return null;
+ let recordPanel=$("recordCategoryPanel");
+ if(!recordPanel){
+  recordPanel=document.createElement("aside");
+  recordPanel.id="recordCategoryPanel";
+  recordPanel.className="panel sidebar record-category-panel";
+  const categorySection=side.querySelector(".sidebar-section");
+  if(categorySection)recordPanel.appendChild(categorySection);
+  layout.insertBefore(recordPanel,side);
+ }
+ return recordPanel;
+}
+function showPage(page){
+ const side=$("sidebar");
+ const analysis=$("analysisPanel");
+ const recordLayout=document.querySelector("#recordPage .layout");
+ const recordPanel=ensureRecordCategoryPanel();
+ document.querySelectorAll(".app-page").forEach(x=>x.classList.toggle("active",x.id===page+"Page"));
+ document.querySelectorAll(".nav-tab").forEach(x=>x.classList.toggle("active",x.dataset.page===page));
+ $("todayBtn").style.display=page==="record"?"":"none";
+ $("addBtn").style.display=page==="record"?"":"none";
+ if(recordPanel)recordPanel.style.display=page==="record"?"block":"none";
+ if(side){
+  if(page==="analysis"){
+   if(!analysis.contains(side))analysis.appendChild(side);
+   side.style.display="block";
+   side.style.minHeight="0";
+  }else{
+   side.style.display="none";
+  }
+ }
+}
+document.querySelector(".app-nav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page);});
+function loadProfileForm(){ $("profileName").value=profile.name||"";$("profileBackground").value=profile.background||"";$("profileValues").value=profile.values||"";$("profileIdentity").value=profile.identity||"";$("profileStyle").value=profile.style||"客观、深入、尊重"; }
+function renderGoals(){ $("goalList").innerHTML=goals.length?goals.map(g=>`<div class="goal-item"><div><strong>${escapeHTML(g.name)}</strong><small>每周 ${fmt(Number(g.hours)||0)} 小时 · ${["","高","中","低"][g.priority]||"中"}优先级</small></div><button type="button" data-remove-goal="${escapeHTML(g.id)}">删除</button></div>`).join(""):'<div class="empty-state">还没有目标，添加一个你正在努力的方向吧。</div>'; }
+function renderReflections(){ $("reflectionList").innerHTML=reflections.slice().reverse().slice(0,5).map(r=>`<div class="reflection-item"><strong>${escapeHTML(r.date)}</strong><p>${escapeHTML(r.text)}</p></div>`).join("")||'<div class="empty-state">保存后的反思会显示在这里。</div>'; }
+function renderReports(){ $("reportHistory").innerHTML=reportHistory.slice().reverse().slice(0,5).map(r=>`<div class="report-item"><strong>${escapeHTML(r.title)}</strong><small>${escapeHTML(r.date)}</small><p>${escapeHTML(r.summary||"")}</p></div>`).join(""); }
+$("saveProfileBtn").addEventListener("click",()=>{profile={name:$("profileName").value.trim(),background:$("profileBackground").value.trim(),values:$("profileValues").value.trim(),identity:$("profileIdentity").value.trim(),style:$("profileStyle").value};if(persist(PROFILE_KEY,profile))showToast("个人档案已保存");});
+$("addGoalBtn").addEventListener("click",()=>{const name=$("goalName").value.trim(),hours=Number($("goalHours").value),priority=Number($("goalPriority").value);if(!name){showToast("请填写目标名称");return;}if(!Number.isFinite(hours)||hours<0||hours>168){showToast("每周投入时间需在 0–168 小时之间");return;}goals.push({id:"g_"+Date.now(),name,hours,priority,status:"active",createdAt:toISO(new Date())});if(persist(GOALS_KEY,goals)){$("goalName").value="";renderGoals();showToast("目标已添加");}});
+$("goalList").addEventListener("click",e=>{const b=e.target.closest("[data-remove-goal]");if(!b)return;goals=goals.filter(g=>g.id!==b.dataset.removeGoal);persist(GOALS_KEY,goals);renderGoals();});
+$("saveReflectionBtn").addEventListener("click",()=>{const value=$("reflectionText").value.trim();if(!value){showToast("先写下一点本周反思吧");return;}reflections.push({id:"r_"+Date.now(),date:toISO(new Date()),text:value,confirmed:true});if(persist(REFLECTIONS_KEY,reflections)){$("reflectionText").value="";renderReflections();showToast("反思已保存");}});
+function reportNotConnected(){$("reportStatus").textContent="AI 接口尚未连接。个人资料、目标和反思目前保存在当前浏览器。完成 Supabase 云端数据层与 Cloudflare Worker 配置后，才能安全调用 AI。";showToast("下一步：配置安全 AI 后端");}
+$("weeklyReportBtn").addEventListener("click",reportNotConnected);$("monthlyReportBtn").addEventListener("click",reportNotConnected);
+loadProfileForm();renderGoals();renderReflections();renderReports();
+ensureRecordCategoryPanel();
+
+function moveReflectionAndReportsIntoAnalysis(){
+ const analysisPanel=$("analysisPanel");
+ const accountGrid=document.querySelector("#accountPage .account-grid");
+ const reflectionCard=$("reflectionText")?.closest(".account-card");
+ const reportCard=$("weeklyReportBtn")?.closest(".account-card");
+ if(!analysisPanel||!accountGrid||!reflectionCard||!reportCard)return;
+ let extras=analysisPanel.querySelector(".analysis-extras");
+ if(!extras){extras=document.createElement("div");extras.className="analysis-extras";analysisPanel.appendChild(extras);}
+ extras.appendChild(reflectionCard);
+ extras.appendChild(reportCard);
+}
+
+moveReflectionAndReportsIntoAnalysis();
+
 render();
 })();
 </script></body></html>
