@@ -427,6 +427,19 @@ function defaultAllocation(values,total,existing){
  values.forEach((key,i)=>out[key]=each+(i===0?remainder:0));
  return out;
 }
+function allocationState(){
+ const values=selectedValueTypes(),total=recordDurationMinutes(),out={Consumption:0,Maintenance:0,Investment:0};
+ let remaining=total;
+ values.forEach((v,i)=>{
+  if(i===values.length-1){out[v]=remaining;return;}
+  const input=$("allocationPanel").querySelector(`[data-allocation-slider="${v}"]`);
+  const raw=Math.round(Number(input?.value)||0);
+  const amount=Math.max(0,Math.min(remaining,raw));
+  out[v]=amount;remaining-=amount;
+  if(input){input.max=String(remaining+amount);if(Number(input.value)!==amount)input.value=String(amount);}
+ });
+ return {values,total,allocation:out,assigned:values.reduce((s,v)=>s+out[v],0)};
+}
 function renderAllocationPanel(existing){
  const panel=$("allocationPanel"),values=selectedValueTypes(),total=recordDurationMinutes();
  if(values.length<=1){panel.style.display="none";panel.innerHTML="";return;}
@@ -454,46 +467,44 @@ function renderAllocationPanel(existing){
 }
 function updateAllocationTotal(){
  const panel=$("allocationPanel");if(!panel||panel.style.display==="none")return;
- const total=recordDurationMinutes(),values=selectedValueTypes();
- let sum=0;
+ const state=allocationState(),{values,total,allocation,assigned}=state;
  values.forEach(v=>{
-  const input=panel.querySelector(`[data-allocation-slider="${v}"]`);
-  if(input)sum+=Math.max(0,Number(input.value)||0);
+  const readout=$(`allocationReadout_${v}`);
+  if(readout)readout.textContent=`${allocation[v]} 分钟`;
  });
- const remainder=Math.max(0,total-sum);
- const last=values[values.length-1];
- const lastReadout=$(`allocationReadout_${last}`);
- if(lastReadout)lastReadout.textContent=`${remainder} 分钟`;
  const bar=$("allocationRemainderBar");
- if(bar)bar.style.width=`${total?remainder/total*100:0}%`;
+ const last=values[values.length-1];
+ if(bar)bar.style.width=`${total?allocation[last]/total*100:0}%`;
  const node=$("allocationTotal");
- if(node){node.textContent=`已分配 ${total} / ${total} 分钟 · 分配完成`;node.style.color="#23856f";}
+ if(node){
+  node.textContent=`已分配 ${assigned} / ${total} 分钟${assigned===total?" · 分配完成":" · 尚未完成"}`;
+  node.style.color=assigned===total?"#23856f":"#b56a45";
+ }
 }
 function updateAllocationSlider(changed){
  const panel=$("allocationPanel"),values=selectedValueTypes(),total=recordDurationMinutes();
  const index=values.indexOf(changed.dataset.allocationSlider);
  if(index<0)return;
- let usedBefore=0;
- values.slice(0,index).forEach(v=>{const el=panel.querySelector(`[data-allocation-slider="${v}"]`);usedBefore+=el?Number(el.value)||0:0;});
- const max=Math.max(0,total-usedBefore);
- changed.max=String(max);
- if(Number(changed.value)>max)changed.value=String(max);
- let remaining=total-usedBefore-(Number(changed.value)||0);
- values.slice(index+1,-1).forEach(v=>{
-  const el=panel.querySelector(`[data-allocation-slider="${v}"]`);
-  if(el){el.max=String(remaining);if(Number(el.value)>remaining)el.value=String(remaining);remaining-=Number(el.value)||0;}
- });
+ let remaining=total;
+ for(let i=0;i<values.length-1;i++){
+  const v=values[i],input=panel.querySelector(`[data-allocation-slider="${v}"]`);
+  if(!input)continue;
+  const max=remaining;
+  input.max=String(max);
+  const amount=Math.max(0,Math.min(max,Math.round(Number(input.value)||0)));
+  input.value=String(amount);
+  remaining-=amount;
+ }
  updateAllocationTotal();
 }
 function readAllocation(){
  const values=selectedValueTypes(),total=recordDurationMinutes(),out={Consumption:0,Maintenance:0,Investment:0};
- if(values.length<=1){out[values[0]||"Maintenance"]=total;return out;}
- let used=0;
+ let remaining=total;
  values.forEach((v,i)=>{
-  if(i===values.length-1){out[v]=Math.max(0,total-used);return;}
+  if(i===values.length-1){out[v]=remaining;return;}
   const input=$("allocationPanel").querySelector(`[data-allocation-slider="${v}"]`);
-  out[v]=Math.max(0,Math.min(total-used,Math.round(Number(input?.value)||0)));
-  used+=out[v];
+  const amount=Math.max(0,Math.min(remaining,Math.round(Number(input?.value)||0)));
+  out[v]=amount;remaining-=amount;
  });
  return out;
 }
