@@ -128,7 +128,7 @@ button,input,select{font:inherit}button{cursor:pointer}
  <section class="sidebar-section"><h3>时间画像</h3>
   <div class="period-tabs" id="periodTabs"><button type="button" class="active" data-days="3">3天</button><button type="button" data-days="7">7天</button><button type="button" data-days="30">1个月</button><button type="button" data-days="180">半年</button></div>
   <div class="custom-dates"><label>开始日期<input type="date" id="customStart"></label><label>结束日期<input type="date" id="customEnd"></label></div>
-  <div class="profile-total" id="profileTotal">0h</div><div class="muted" id="profileRange">周期记录总时长</div><div class="profile-bars" id="profileBars"></div><div class="feedback" id="feedback">开始记录时间，这里会逐渐形成你的时间画像。</div>
+  <div class="profile-total" id="profileTotal">0h</div><div class="muted" id="profileRange">周期记录总时长</div><div class="profile-bars" id="profileBars"></div><div class="analytics-block"><h4 class="analytics-title">时间价值分析</h4><div class="metric-grid" id="timeValueMetrics"></div><div class="analytics-note" id="timeValueNote">按每条记录的时间价值属性统计；同一条记录只计入一次。</div></div><div class="feedback" id="feedback">开始记录时间，这里会逐渐形成你的时间画像。</div>
   <div class="analytics-block"><h4 class="analytics-title">使用时间趋势</h4><div class="trend-chart" id="trendChart"></div><div class="analytics-note" id="trendNote">按天查看记录时长。</div></div>
   <div class="analytics-block"><h4 class="analytics-title">行为反馈</h4><div class="insight-list" id="behaviorInsights"><div class="insight-item">记录积累后，这里会呈现你的行为特点。</div></div></div>
   <div class="analytics-block"><h4 class="analytics-title">深度分析</h4><div class="metric-grid" id="deepMetrics"></div><div class="analytics-note" id="deepNote">分析记录时长、活跃天数和常见活动时段。</div></div>
@@ -140,7 +140,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 </div></div>
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><h2 id="modalHeading">添加时间记录</h2><div class="form-grid">
 <div class="field full"><label for="activityName">活动名称</label><input id="activityName" maxlength="60" placeholder="例如：英语学习、客户会议"></div>
-<div class="field full"><label>分类（可多选）</label><div id="categoryOptions" class="category-options"></div><div class="category-help">同一段时间可以属于多个分类，例如「通勤 + 学习」。</div></div><div class="field"><label for="activityStartDate">开始日期</label><input type="date" id="activityStartDate"></div>
+<div class="field full"><label>分类（可多选）</label><div id="categoryOptions" class="category-options"></div><div class="category-help">同一段时间可以属于多个分类，例如「通勤 + 学习」。</div></div><div class="field full"><label for="timeValue">时间价值</label><select id="timeValue"><option value="Consumption">Consumption · 消费型</option><option value="Maintenance" selected>Maintenance · 维持型</option><option value="Investment">Investment · 投资型</option></select><div class="category-help">这段时间主要发挥什么作用？每条记录只选择一种。</div></div><div class="field"><label for="activityStartDate">开始日期</label><input type="date" id="activityStartDate"></div>
 <div class="field"><label for="activityStart">开始时间</label><input type="time" id="activityStart" value="09:00"></div>
 <div class="field"><label for="activityEndDate">结束日期</label><input type="date" id="activityEndDate"></div>
 <div class="field"><label for="activityEnd">结束时间</label><input type="time" id="activityEnd" value="10:00"></div>
@@ -149,7 +149,9 @@ button,input,select{font:inherit}button{cursor:pointer}
 <script>
 (function(){
 "use strict";
-const CATEGORIES=[["工作","#279b83"],["学习","#8b73b5"],["运动","#d66c67"],["生活","#d99a43"],["娱乐","#4e83c4"],["社交","#c16d9b"],["睡眠","#66758f"],["通勤","#7c9299"],["垃圾时间","#f0c343"]];
+const CATEGORIES=[["工作","#279b83"],["学习","#8b73b5"],["运动","#d66c67"],["生活","#d99a43"],["娱乐","#4e83c4"],["爱好","#2f9d91"],["社交","#c16d9b"],["睡眠","#66758f"],["通勤","#7c9299"],["垃圾时间","#f0c343"]];
+const TIME_VALUES=[["Consumption","消费型"],["Maintenance","维持型"],["Investment","投资型"]];
+const timeValueOf=r=>TIME_VALUES.some(x=>x[0]===r.timeValue)?r.timeValue:"Maintenance";
 const STORAGE_KEY="timeprint_records_v1";
 const $=id=>document.getElementById(id);
 const colorOf=name=>(CATEGORIES.find(c=>c[0]===name)||[])[1]||"#87929e";
@@ -339,6 +341,12 @@ function renderProfile(){
  const days=daysBetween(start,end);
  $("profileTotal").textContent=fmt(total)+"h";$("profileRange").textContent=`${toISO(start)} 至 ${toISO(end)} · ${items.length}条记录`;
  $("profileBars").innerHTML=Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([n,h])=>`<div class="profile-row"><div class="profile-row-head"><span>${n}</span><b>${fmt(h)}h · ${pct(h,total).toFixed(0)}%*</b></div><div class="profile-bar"><span style="width:${Math.min(100,pct(h,total))}%;background:${colorOf(n)}"></span></div></div>`).join("");
+  // Each record contributes once to exactly one time-value bucket, regardless of multi-select activity tags.
+  const valueTotals={"Consumption":0,"Maintenance":0,"Investment":0};
+  segments.forEach(r=>{valueTotals[timeValueOf(r)]+=hoursOf(r);});
+  $("timeValueMetrics").innerHTML=TIME_VALUES.map(([key,label])=>`<div class="metric-card"><span>${key} · ${label}</span><strong>${fmt(valueTotals[key])}h</strong><span>${pct(valueTotals[key],total).toFixed(0)}% of recorded time</span></div>`).join("");
+  $("timeValueNote").textContent=`${toISO(start)} 至 ${toISO(end)}：维持生活 ${fmt(valueTotals.Maintenance)} 小时；消费型时间 ${fmt(valueTotals.Consumption)} 小时；投资未来 ${fmt(valueTotals.Investment)} 小时。每条记录只按其时间价值属性计入一次。旧记录暂按「维持型」统计；你可以打开旧记录修改分类。`;
+
  if(!items.length)$("feedback").textContent="开始记录时间，这里会逐渐形成你的时间画像。";
  else{const top=Object.entries(totals).sort((a,b)=>b[1]-a[1])[0];let t=`这段时间你记录了 <b>${fmt(total)} 小时</b>，平均每天约 <b>${fmt(total/days)} 小时</b>。按分类标签累计，投入最多的是 <b>${top[0]}</b>（${fmt(top[1])} 小时）。`;if(totals["垃圾时间"])t+=` “垃圾时间”标签累计 <b>${fmt(totals["垃圾时间"])} 小时</b>，可以继续观察它出现的时段。`;t+="<br><br><b>留给你的问题：</b>你最希望增加或减少哪一种时间投入？";$("feedback").innerHTML=t;}
  renderTrend(items,start,end);renderBehavior(items,total,days,start,end);renderDeep(items,total,days,start,end);renderHabit(items,start,end,days);
@@ -351,21 +359,21 @@ function openModal(id){
  $("modalHeading").textContent=r?"编辑时间记录":"添加时间记录";$("activityName").value=r?r.title:"";
  $("activityStartDate").value=r?recordStartDate(r):selectedDate;$("activityEndDate").value=r?recordEndDate(r):selectedDate;
  $("activityStart").value=r?r.start:"09:00";$("activityEnd").value=r?r.end:"10:00";
- renderCategoryOptions(r?categoriesOf(r):["工作"]);$("deleteBtn").style.display=r?"inline-block":"none";
+ renderCategoryOptions(r?categoriesOf(r):["工作"]);$("timeValue").value=r?timeValueOf(r):"Maintenance";$("deleteBtn").style.display=r?"inline-block":"none";
  $("overlapWarning").style.display="none";$("modalBackdrop").classList.add("open");$("activityName").focus();
 }
 
 function closeModal(){$("modalBackdrop").classList.remove("open");}
 function saveRecord(){
  const title=$("activityName").value.trim(),startDate=$("activityStartDate").value,endDate=$("activityEndDate").value;
- const start=$("activityStart").value,end=$("activityEnd").value,categories=selectedCategories();
+ const start=$("activityStart").value,end=$("activityEnd").value,categories=selectedCategories(),timeValue=$("timeValue").value;
  if(!title||!startDate||!endDate||!start||!end){showToast("请填写完整信息");return;}
  if(!categories.length){showToast("请至少选择一个分类");return;}
  const startMs=dateTime(startDate,start),endMs=dateTime(endDate,end);
  if(endMs<=startMs){showToast("结束日期和时间必须晚于开始日期和时间");return;}
  const conflict=records.some(r=>String(r.id)!==String(editingId)&&overlapMs(startMs,endMs,recordStartMs(r),recordEndMs(r))>0);
  if(conflict){$("overlapWarning").style.display="block";return;}
- const item={id:editingId||String(Date.now()),title,date:startDate,startDate,endDate,start,end,categories};
+ const item={id:editingId||String(Date.now()),title,date:startDate,startDate,endDate,start,end,categories,timeValue};
  if(editingId)records=records.map(r=>String(r.id)===String(editingId)?item:r);else records.push(item);
  saveData();selectedDate=startDate;closeModal();render();showToast("时间记录已保存");
 }
