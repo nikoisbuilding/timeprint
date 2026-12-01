@@ -885,7 +885,7 @@ function openModal(id){
  $("modalHeading").textContent=r?"编辑时间记录":"添加时间记录";$("activityName").value=r?r.title:"";
  $("activityStartDate").value=r?recordStartDate(r):selectedDate;$("activityEndDate").value=r?recordEndDate(r):selectedDate;
  $("activityStart").value=r?r.start:"09:00";$("activityEnd").value=r?r.end:"10:00";
- renderCategoryOptions(r?categoriesOf(r):["工作"]);renderAllocationPanel(r?r.timeAllocation:null);$("deleteBtn").style.display=r?"inline-block":"none";
+ renderCategoryOptions(r?categoriesOf(r):[]);renderAllocationPanel(r?r.timeAllocation:null);$("deleteBtn").style.display=r?"inline-block":"none";
  $("overlapWarning").style.display="none";$("modalBackdrop").classList.add("open");$("activityName").focus();
 }
 
