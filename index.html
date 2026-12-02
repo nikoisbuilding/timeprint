@@ -37,8 +37,9 @@ button,input,select{font:inherit}button{cursor:pointer}
 .week-day-head{text-align:center;padding:10px 2px;background:#fafbfc;border-bottom:1px solid var(--line)}
 .week-day-head b,.week-day-head small{display:block}.week-day-head small{font-size:10px;color:var(--muted);margin-top:3px}
 .week-day-body{min-height:430px;padding:5px;display:flex;flex-direction:column;gap:5px}
-.week-event{padding:6px 4px;border-left:3px solid var(--event-color);background:var(--event-bg);border-radius:6px;font-size:10px;overflow-wrap:anywhere;cursor:pointer}
-.week-event small{display:block;color:#58616c;margin-top:3px}
+.week-event{box-sizing:border-box;flex:none;padding:6px 4px;border-left:3px solid var(--event-color);background:var(--event-bg);border-radius:6px;font-size:10px;overflow:hidden;overflow-wrap:anywhere;cursor:pointer;min-height:36px}
+.week-event strong{display:block;line-height:1.25;max-height:2.5em;overflow:hidden}
+.week-event small{display:block;color:#58616c;margin-top:3px;font-size:9px;line-height:1.2}
 .month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .weekday-label{text-align:center;color:var(--muted);font-size:11px;padding:8px 0}
 .month-cell{border:1px solid var(--line);border-radius:9px;min-height:94px;padding:6px;min-width:0;cursor:pointer}
@@ -155,7 +156,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 .time-structure{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
 .structure-heading,.basic-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .structure-heading h4{margin:0;font-size:14px}.structure-heading span,.basic-heading span{font-size:11px;color:var(--muted)}
-.structure-main{display:grid;grid-template-columns:minmax(190px,240px) 1fr;align-items:center;gap:22px;padding:14px 0}
+.structure-main{display:grid;grid-template-columns:minmax(190px,240px) 1fr;align-items:center;gap:22px;padding:14px 0;position:relative}
 .donut-wrap{display:flex;justify-content:center;align-items:center}
 .time-donut{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(#d6a24c 0 33%,#8198b7 33% 66%,#319b88 66% 100%)}
 .time-donut:before{content:"";position:absolute;inset:25px;border-radius:50%;background:var(--panel,#fff)}
@@ -164,7 +165,10 @@ button,input,select{font:inherit}button{cursor:pointer}
 .value-choice{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--panel,#fff);border-radius:10px;padding:10px 12px;text-align:left;width:100%;color:var(--ink);cursor:pointer}
 .value-choice.active{border-color:var(--ink);background:var(--soft,#f4f6f8)}
 .value-dot{width:10px;height:10px;border-radius:50%;flex:none}.value-choice-main{flex:1}.value-choice-main b{display:block;font-size:12px}.value-choice-main small{display:block;font-size:10px;color:var(--muted);margin-top:2px}.value-choice strong{font-size:13px}
-.value-detail{border:1px solid var(--line);border-radius:11px;padding:13px;margin:3px 0 15px}.value-detail-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}.value-detail-head b{font-size:13px}.value-detail-head span{font-size:11px;color:var(--muted)}
+.value-detail{border:1px solid var(--line);border-radius:11px;padding:13px;margin:3px 0 15px}
+.value-popup{display:none;position:absolute;z-index:20;right:0;top:8px;width:min(420px,calc(100% - 12px));background:var(--panel,#fff);border:1px solid var(--line);border-radius:13px;padding:14px;box-shadow:0 12px 34px rgba(25,38,52,.18)}
+.value-popup.open{display:block}.value-popup-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.value-popup-head b{font-size:13px}.value-popup-head button{border:0;background:var(--soft,#f4f6f8);border-radius:7px;padding:4px 8px;cursor:pointer;color:var(--ink)}
+.value-record{padding:9px 0;border-top:1px solid var(--line)}.value-record b{display:block;font-size:12px}.value-record small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.value-popup-empty{font-size:12px;color:var(--muted);padding:10px 0}.value-detail-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}.value-detail-head b{font-size:13px}.value-detail-head span{font-size:11px;color:var(--muted)}
 .detail-category{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:12px}.detail-category span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
 .basic-time{border-top:1px solid var(--line);padding-top:13px}.basic-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
 .basic-chip{border:1px solid var(--line);background:var(--soft,#f6f7f9);border-radius:999px;padding:6px 10px;font-size:11px;color:var(--ink)}
@@ -249,7 +253,7 @@ button,input,select{font:inherit}button{cursor:pointer}
   <div class="profile-total" id="profileTotal">0h</div><div class="muted" id="profileRange">周期记录总时长</div><section class="time-structure" aria-label="时间结构">
    <div class="structure-heading"><h4>时间结构</h4><span>按时间价值查看记录时间构成</span></div>
    <div class="structure-main"><div class="donut-wrap"><div id="timeValueDonut" class="time-donut"><div class="donut-center"><strong id="donutTotal">0h</strong><span>记录时长</span></div></div></div>
-    <div class="value-legend" id="timeValueLegend"></div></div>
+    <div class="value-legend" id="timeValueLegend"></div><div class="value-popup" id="timeValuePopup" role="dialog" aria-live="polite"><div class="value-popup-head"><b id="timeValuePopupTitle">记录明细</b><button type="button" id="closeTimeValuePopup" aria-label="关闭">关闭</button></div><div id="timeValuePopupBody"></div></div></div>
    <div id="analysisSections" class="analysis-sections"></div>
    <div class="analytics-note" id="timeValueNote">时间价值按每条记录的实际分配统计，三类合计等于记录总时长。</div>
   </section><div class="feedback" id="feedback">开始记录时间，这里会逐渐形成你的时间画像。</div>
@@ -544,7 +548,7 @@ function renderWeek(){
  const start=startOfWeek(fromISO(selectedDate));let html="";
  for(let i=0;i<7;i++){
   const d=addDays(start,i),key=toISO(d),items=records.filter(r=>recordDayMs(r,key)>0).sort((a,b)=>recordStartMs(a)-recordStartMs(b));
-  const content=items.length?items.map(r=>{const st=categoryStyle(r);return `<div class="week-event" data-record-id="${escapeHTML(r.id)}" style="--event-color:${st.primary};--event-bg:${st.background}">${escapeHTML(r.title)}<small>${segmentLabel(r,key)} · ${categoriesOf(r).map(escapeHTML).join(" + ")}</small></div>`;}).join(""):'<span class="muted">暂无记录</span>';
+  const content=items.length?items.map(r=>{const st=categoryStyle(r),duration=recordDayMs(r,key)/60000,height=Math.max(36,duration*0.7);return `<div class="week-event" data-record-id="${escapeHTML(r.id)}" style="height:${height}px;--event-color:${st.primary};--event-bg:${st.background}"><strong>${escapeHTML(r.title)}</strong><small>${segmentLabel(r,key)} · ${fmt(duration/60)}h · ${categoriesOf(r).map(escapeHTML).join(" + ")}</small></div>`;}).join(""):'<span class="muted">暂无记录</span>';
   html+=`<div class="week-day"><div class="week-day-head"><b>${["一","二","三","四","五","六","日"][i]}</b><small>${d.getMonth()+1}/${d.getDate()}</small></div><div class="week-day-body">${content}</div></div>`;
  }
  $("calendarContent").innerHTML=`<div class="week-grid">${html}</div>`;
@@ -701,6 +705,26 @@ function renderSelfAwareness(start,end,days){
  if(section)section.style.display=content?"":"none";
 }
 
+let currentTimeValuePopupData=null;
+function showTimeValuePopup(valueKey){
+ const data=currentTimeValuePopupData;if(!data)return;
+ const {allItems,allSegments,valueLabels}=data;
+ const originals=new Map(allItems.map(r=>[String(r.id),r]));
+ const grouped=new Map();
+ allSegments.forEach(seg=>{
+  const original=originals.get(String(seg.id));if(!original)return;
+  const allocation=resolveRecordValueAllocation(original),full=recordHours(original);
+  const contribution=full>0?(Number(allocation[valueKey]||0)/60)*(hoursOf(seg)/full):0;
+  if(contribution<=0)return;
+  const id=String(original.id);if(!grouped.has(id))grouped.set(id,{record:original,hours:0,parts:[]});
+  const item=grouped.get(id);item.hours+=contribution;item.parts.push(`${seg.date} ${seg.start}–${seg.end}`);
+ });
+ const top=[...grouped.values()].sort((a,b)=>b.hours-a.hours).slice(0,3);
+ $("timeValuePopupTitle").textContent=`${valueLabels[valueKey]} · 记录明细`;
+ $("timeValuePopupBody").innerHTML=top.length?top.map(x=>`<div class="value-record"><b>${escapeHTML(x.record.title||"未命名活动")} · ${fmt(x.hours)}h</b><small>${escapeHTML(x.parts.slice(0,2).join("；"))}${x.parts.length>2?` 等 ${x.parts.length} 段`:""}</small></div>`).join(""):'<div class="value-popup-empty">这个周期内暂无相关记录。</div>';
+ $("timeValuePopup").classList.add("open");
+}
+
 function renderProfile(){
  let start,end;
  if(useCustom){
@@ -740,7 +764,9 @@ function renderProfile(){
  valueOrder.forEach(k=>{const pctValue=valueTotal?valueTotals[k]/valueTotal*100:0;stops.push(`${valueColors[k]} ${offset}% ${offset+pctValue}%`);offset+=pctValue;});
  $("timeValueDonut").style.background=valueTotal?`conic-gradient(${stops.join(",")})`:"#e7eaf0";
  $("donutTotal").textContent=fmt(allTotal)+"h";
- $("timeValueLegend").innerHTML=valueOrder.map(k=>`<div class="value-choice"><i class="value-dot" style="background:${valueColors[k]}"></i><span class="value-choice-main"><b>${valueLabels[k]}</b><small>${allTotal?Math.round(valueTotals[k]/allTotal*100):0}% 的记录时间</small></span><strong>${fmt(valueTotals[k])}h</strong></div>`).join("");
+ currentTimeValuePopupData={allItems,allSegments,start,end,valueColors,valueLabels};
+ $("timeValueLegend").innerHTML=valueOrder.map(k=>`<button type="button" class="value-choice" data-time-value="${k}" aria-label="查看${valueLabels[k]}记录"><i class="value-dot" style="background:${valueColors[k]}"></i><span class="value-choice-main"><b>${valueLabels[k]}</b><small>${allTotal?Math.round(valueTotals[k]/allTotal*100):0}% 的记录时间 · 点击查看记录</small></span><strong>${fmt(valueTotals[k])}h</strong></button>`).join("");
+ $("timeValuePopup").classList.remove("open");
  renderAnalysisSections();
  $("timeValueNote").textContent=`${toISO(start)} 至 ${toISO(end)}：维持生活 ${fmt(valueTotals.Maintenance)} 小时；消费型时间 ${fmt(valueTotals.Consumption)} 小时；投资未来 ${fmt(valueTotals.Investment)} 小时。每条记录的时间价值分配必须与实际记录时长一致；异常分配会按当前分类自动修复。跨天记录按各日实际时长比例拆分。`;
 
@@ -1029,6 +1055,9 @@ $("todayBtn").addEventListener("click",()=>{selectedDate=toISO(new Date());rende
 $("addBtn").addEventListener("click",()=>openModal(null));
 $("calendarContent").addEventListener("click",e=>{const event=e.target.closest("[data-record-id]");if(event){openModal(event.dataset.recordId);return;}const cell=e.target.closest("[data-date]");if(cell){selectedDate=cell.dataset.date;currentView="day";render();return;}const month=e.target.closest("[data-month]");if(month){const d=fromISO(selectedDate);d.setMonth(Number(month.dataset.month));selectedDate=toISO(d);currentView="month";render();}});
 $("periodTabs").addEventListener("click",e=>{const b=e.target.closest("button[data-days]");if(!b)return;activePeriod=Number(b.dataset.days);useCustom=false;$("customStart").value="";$("customEnd").value="";$("periodTabs").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));renderProfile();});
+$("timeValueLegend").addEventListener("click",e=>{const b=e.target.closest("button[data-time-value]");if(!b)return;showTimeValuePopup(b.dataset.timeValue);});
+$("closeTimeValuePopup").addEventListener("click",()=>$("timeValuePopup").classList.remove("open"));
+document.addEventListener("click",e=>{const popup=$("timeValuePopup"),legend=$("timeValueLegend");if(popup?.classList.contains("open")&&!popup.contains(e.target)&&!legend.contains(e.target))popup.classList.remove("open");});
 ["customStart","customEnd"].forEach(id=>$(id).addEventListener("change",()=>{useCustom=true;$("periodTabs").querySelectorAll("button").forEach(x=>x.classList.remove("active"));renderProfile();}));
 $("categoryOptions").addEventListener("change",()=>renderAllocationPanel(null));
 $("allocationPanel").addEventListener("input",e=>{
