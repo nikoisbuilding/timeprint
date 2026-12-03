@@ -251,11 +251,11 @@ button,input,select{font:inherit}button{cursor:pointer}
   <div class="period-tabs" id="periodTabs"><button type="button" class="active" data-days="3">3天</button><button type="button" data-days="7">7天</button><button type="button" data-days="30">1个月</button></div>
   <div class="custom-dates"><label>开始日期<input type="date" id="customStart"></label><label>结束日期<input type="date" id="customEnd"></label></div>
   <div class="profile-total" id="profileTotal">0h</div><div class="muted" id="profileRange">周期记录总时长</div><section class="time-structure" aria-label="时间结构">
-   <div class="structure-heading"><h4>时间结构</h4><span>按时间价值查看记录时间构成</span></div>
+   <div class="structure-heading"><h4>时间结构</h4><span>按四种时间价值查看记录时间构成</span></div>
    <div class="structure-main"><div class="donut-wrap"><div id="timeValueDonut" class="time-donut"><div class="donut-center"><strong id="donutTotal">0h</strong><span>记录时长</span></div></div></div>
     <div class="value-legend" id="timeValueLegend"></div><div class="value-popup" id="timeValuePopup" role="dialog" aria-live="polite"><div class="value-popup-head"><b id="timeValuePopupTitle">记录明细</b><button type="button" id="closeTimeValuePopup" aria-label="关闭">关闭</button></div><div id="timeValuePopupBody"></div></div></div>
    <div id="analysisSections" class="analysis-sections"></div>
-   <div class="analytics-note" id="timeValueNote">时间价值按每条记录的实际分配统计，三类合计等于记录总时长。</div>
+   <div class="analytics-note" id="timeValueNote">时间价值按每条记录的实际分配统计，四类合计等于记录总时长。</div>
   </section><div class="feedback" id="feedback">开始记录时间，这里会逐渐形成你的时间画像。</div>
   <div class="analytics-block"><h4 class="analytics-title">使用时间趋势</h4><div class="trend-chart" id="trendChart"></div><div class="analytics-note" id="trendNote">按天查看记录时长。</div></div>
   <div class="analytics-block"><h4 class="analytics-title">行为反思</h4><div class="insight-list" id="behaviorInsights"></div></div>
@@ -327,10 +327,11 @@ button,input,select{font:inherit}button{cursor:pointer}
   <h2>管理时间分类</h2>
   <div class="category-help" style="font-size:12px;line-height:1.75;margin:-7px 0 15px">
    分类是你记录「做了什么」的标签；时间价值是这件事主要发挥的作用。它不是给时间打分，也没有绝对好坏。
-   <br><b>消费型 Consumption：</b>主要获得即时愉悦或体验，如刷短视频、看剧、休闲娱乐。
+   <br><b>消费型 Consumption：</b>主要是即时刺激或消遣，如刷短视频、无目的刷手机、看剧。
    <br><b>维持型 Maintenance：</b>维持日常生活和运转，如睡眠、吃饭、通勤、家务、日常工作。
    <br><b>投资型 Investment：</b>为未来积累能力、健康或长期成果，如学习、健身、技能训练、个人项目。
-   <br>以下是建议归类，你可以按自己的生活方式修改。爱好不一定属于同一类：休闲型爱好可选消费型，技能成长型爱好可选投资型。
+   <br><b>体验型 Experience：</b>为了感受世界、丰富生命、获得愉悦和记忆，如旅行、徒步、冲浪、潜水、阅读文学、欣赏艺术、品尝时令水果、朋友聚会和自然体验。它不以即时刺激或未来收益为主要目的，而重在经历本身。
+   <br>以下是建议归类，你可以按自己的生活方式修改。同一活动可因目的不同而选择不同价值：例如学习冲浪偏投资型，单纯享受海浪与海边时光偏体验型。
   </div>
   <div id="categoryManagerList" class="category-list" style="gap:9px"></div>
   <div class="analytics-block">
@@ -342,6 +343,7 @@ button,input,select{font:inherit}button{cursor:pointer}
      <option value="Consumption">Consumption · 消费型</option>
      <option value="Maintenance">Maintenance · 维持型</option>
      <option value="Investment" selected>Investment · 投资型</option>
+     <option value="Experience">Experience · 体验型</option>
     </select></div>
    </div>
    <div class="category-help">保存后，添加时间记录时只需选择行为分类，时间价值会自动带出。若同时选择多个分类，请确保它们关联同一种时间价值。</div>
@@ -365,7 +367,8 @@ const DEFAULT_CATEGORIES=[
  ["社交","#c16d9b","Consumption","focus","focus"],["睡眠","#66758f","Maintenance","basic","life"],["通勤","#7c9299","Maintenance","basic","life"],
  ["垃圾时间","#f0c343","Consumption","other","other"]
 ];
-const TIME_VALUES=[["Consumption","消费型"],["Maintenance","维持型"],["Investment","投资型"]];
+const TIME_VALUES=[["Consumption","消费型"],["Maintenance","维持型"],["Investment","投资型"],["Experience","体验型"]];
+const TIME_VALUE_LABELS={Consumption:"消费型",Maintenance:"维持型",Investment:"投资型",Experience:"体验型"};
 const CATEGORY_STORAGE_KEY="timeprint_categories_v1";
 const DEFAULT_ANALYSIS_SECTIONS=[{id:"focus",name:"重点投入",ranked:true}];
 let ANALYSIS_SECTIONS=DEFAULT_ANALYSIS_SECTIONS.map(x=>({...x}));
@@ -389,7 +392,7 @@ const categoryTimeValue=name=>(CATEGORIES.find(c=>c[0]===name)||[])[2]||"Mainten
 function allocationForCurrentCategories(categoryNames,durationMinutes){
  const values=[...new Set(categoryNames.map(categoryTimeValue))];
  const selectedValues=values.length?values:["Maintenance"];
- const allocation={Consumption:0,Maintenance:0,Investment:0};
+ const allocation={Consumption:0,Maintenance:0,Investment:0,Experience:0};
  const each=Math.floor(durationMinutes/selectedValues.length);
  const remainder=durationMinutes-each*selectedValues.length;
  selectedValues.forEach((value,index)=>{
@@ -455,7 +458,7 @@ function resolveRecordValueAllocation(record){
  const names=categoriesOf(record);
  let values=[...new Set(names.map(categoryTimeValue))];
  if(!values.length) values=[timeValueOf(record)];
- const result={Consumption:0,Maintenance:0,Investment:0};
+ const result={Consumption:0,Maintenance:0,Investment:0,Experience:0};
 
  if(values.length===1){
   result[values[0]]=durationMinutes;
@@ -748,7 +751,7 @@ function renderProfile(){
  allSegments.forEach(r=>allTotal+=hoursOf(r));
 
  // The time-value donut remains a complete view of all recorded time.
- const valueTotals={"Consumption":0,"Maintenance":0,"Investment":0};
+ const valueTotals={"Consumption":0,"Maintenance":0,"Investment":0,"Experience":0};
  allSegments.forEach(r=>{
   const fullHours=recordHours(r),segmentHours=hoursOf(r),ratio=fullHours>0?segmentHours/fullHours:0;
   const allocation=resolveRecordValueAllocation(r);
@@ -756,9 +759,9 @@ function renderProfile(){
    valueTotals[key]+=(Math.max(0,Number(allocation[key])||0)/60)*ratio;
   });
  });
- const valueColors={Consumption:"#d6a24c",Maintenance:"#8198b7",Investment:"#319b88"};
- const valueLabels={Consumption:"消费型",Maintenance:"维持型",Investment:"投资型"};
- const valueOrder=["Consumption","Maintenance","Investment"];
+ const valueColors={Consumption:"#d6a24c",Maintenance:"#8198b7",Investment:"#319b88",Experience:"#b47ac8"};
+ const valueLabels={Consumption:"消费型",Maintenance:"维持型",Investment:"投资型",Experience:"体验型"};
+ const valueOrder=["Consumption","Maintenance","Investment","Experience"];
  const valueTotal=valueOrder.reduce((s,k)=>s+valueTotals[k],0);
  let offset=0;const stops=[];
  valueOrder.forEach(k=>{const pctValue=valueTotal?valueTotals[k]/valueTotal*100:0;stops.push(`${valueColors[k]} ${offset}% ${offset+pctValue}%`);offset+=pctValue;});
@@ -768,7 +771,7 @@ function renderProfile(){
  $("timeValueLegend").innerHTML=valueOrder.map(k=>`<button type="button" class="value-choice" data-time-value="${k}" aria-label="查看${valueLabels[k]}记录"><i class="value-dot" style="background:${valueColors[k]}"></i><span class="value-choice-main"><b>${valueLabels[k]}</b><small>${allTotal?Math.round(valueTotals[k]/allTotal*100):0}% 的记录时间 · 点击查看记录</small></span><strong>${fmt(valueTotals[k])}h</strong></button>`).join("");
  $("timeValuePopup").classList.remove("open");
  renderAnalysisSections();
- $("timeValueNote").textContent=`${toISO(start)} 至 ${toISO(end)}：维持生活 ${fmt(valueTotals.Maintenance)} 小时；消费型时间 ${fmt(valueTotals.Consumption)} 小时；投资未来 ${fmt(valueTotals.Investment)} 小时。每条记录的时间价值分配必须与实际记录时长一致；异常分配会按当前分类自动修复。跨天记录按各日实际时长比例拆分。`;
+ $("timeValueNote").textContent=`${toISO(start)} 至 ${toISO(end)}：维持生活 ${fmt(valueTotals.Maintenance)} 小时；消费型时间 ${fmt(valueTotals.Consumption)} 小时；投资未来 ${fmt(valueTotals.Investment)} 小时；体验型时间 ${fmt(valueTotals.Experience)} 小时。每条记录的时间价值分配必须与实际记录时长一致；异常分配会按当前分类自动修复。跨天记录按各日实际时长比例拆分。`;
 
  // All analytical views below the time-structure donut use the user's Focus selection.
  const selectedNames=new Set(FOCUS_CATEGORY_NAMES);
@@ -801,7 +804,7 @@ function renderProfile(){
 
 function renderCategoryOptions(selected){
  const chosen=new Set(selected);
- $("categoryOptions").innerHTML=CATEGORIES.map(([name,color,value])=>`<label class="category-option" title="时间价值：${TIME_VALUES.find(x=>x[0]===value)?.[1]||"维持型"}"><input type="checkbox" value="${escapeHTML(name)}" ${chosen.has(name)?"checked":""}><i class="swatch" style="background:${color}"></i><span>${escapeHTML(name)}<small style="display:block;color:#89939e;font-size:9px">${value==="Consumption"?"消费型":value==="Investment"?"投资型":"维持型"}</small></span></label>`).join("");
+ $("categoryOptions").innerHTML=CATEGORIES.map(([name,color,value])=>`<label class="category-option" title="时间价值：${TIME_VALUES.find(x=>x[0]===value)?.[1]||"维持型"}"><input type="checkbox" value="${escapeHTML(name)}" ${chosen.has(name)?"checked":""}><i class="swatch" style="background:${color}"></i><span>${escapeHTML(name)}<small style="display:block;color:#89939e;font-size:9px">${TIME_VALUE_LABELS[value]||"维持型"}</small></span></label>`).join("");
 }
 function selectedCategories(){return [...$("categoryOptions").querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);}
 
@@ -814,7 +817,7 @@ function recordDurationMinutes(){
  return Math.max(0,Math.round((b-a)/60000));
 }
 function defaultAllocation(values,total,existing){
- const out={Consumption:0,Maintenance:0,Investment:0};
+ const out={Consumption:0,Maintenance:0,Investment:0,Experience:0};
  if(existing&&typeof existing==="object"){
   TIME_VALUES.forEach(([key])=>out[key]=Math.max(0,Math.round(Number(existing[key])||0)));
   const sum=TIME_VALUES.reduce((s,[key])=>s+out[key],0);
@@ -826,7 +829,7 @@ function defaultAllocation(values,total,existing){
  return out;
 }
 function allocationState(){
- const values=selectedValueTypes(),total=recordDurationMinutes(),out={Consumption:0,Maintenance:0,Investment:0};
+ const values=selectedValueTypes(),total=recordDurationMinutes(),out={Consumption:0,Maintenance:0,Investment:0,Experience:0};
  let remaining=total;
  values.forEach((v,i)=>{
   if(i===values.length-1){out[v]=remaining;return;}
@@ -896,7 +899,7 @@ function updateAllocationSlider(changed){
  updateAllocationTotal();
 }
 function readAllocation(){
- const values=selectedValueTypes(),total=recordDurationMinutes(),out={Consumption:0,Maintenance:0,Investment:0};
+ const values=selectedValueTypes(),total=recordDurationMinutes(),out={Consumption:0,Maintenance:0,Investment:0,Experience:0};
  let remaining=total;
  values.forEach((v,i)=>{
   if(i===values.length-1){out[v]=remaining;return;}
